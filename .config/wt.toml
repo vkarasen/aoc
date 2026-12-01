@@ -1,0 +1,16 @@
+# Worktrunk project config — hooks: https://worktrunk.dev/hook/
+# Project hooks prompt for approval on first run per user.
+
+# On every switch (and on creation), regenerate .envrc from the committed
+# .envrc.template and allow it in direnv so the shell drops straight into the
+# Nix devshell. pre-* hooks block, so this completes before the shell changes
+# directory. Edit .envrc.template to add to the devshell env.
+#
+# pre-switch runs in the SOURCE worktree; {{ worktree_path }} is the destination
+# (or, when creating, the source — pre-start below covers the new worktree).
+# pre-start runs inside the freshly-created worktree (create only).
+[pre-switch]
+envrc = "cp .envrc.template {{ worktree_path }}/.envrc && direnv allow {{ worktree_path }}"
+
+[pre-start]
+envrc = "cp .envrc.template {{ worktree_path }}/.envrc && direnv allow {{ worktree_path }}"

@@ -1,0 +1,2 @@
+use flake
+export CARGO_TARGET_DIR="$XDG_CACHE_HOME/aoc/target"
