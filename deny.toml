@@ -13,8 +13,23 @@ version = 2
 #   BSD-2-Clause      — zerocopy (via ahash/lasso and rand_chacha)
 #   Unicode-3.0       — unicode-ident (via proc-macro2)
 #   Zlib              — foldhash (via petgraph's hashbrown 0.15)
+#   ISC               — untrusted / rustls-webpki / ring (TLS for ureq)
+#   BSD-3-Clause      — subtle (via ring's crypto)
+#   CDLA-Permissive-2.0 — webpki-roots (bundled root certs for ureq's rustls)
+#   MPL-2.0           — option-ext (via dirs-sys/directories; file-level
+#                       copyleft on its own source only, unmodified here)
 # Anything else would need a deliberate entry here; cargo-deny will fail on it.
-allow = ["MIT", "Apache-2.0", "BSD-2-Clause", "Unicode-3.0", "Zlib"]
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "Unicode-3.0",
+  "Zlib",
+  "ISC",
+  "CDLA-Permissive-2.0",
+  "MPL-2.0",
+]
 confidence-threshold = 0.93
 
 [sources]
