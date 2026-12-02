@@ -1,0 +1,31 @@
+[package]
+name = "aoc-solutions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+license.workspace = true
+
+[lib]
+name = "aoc_solutions"
+
+[dependencies]
+aoc-core = { path = "../aoc-core", version = "0.1.0" }
+bimap = { workspace = true }
+itertools = { workspace = true }
+lasso = { workspace = true }
+linkme = { workspace = true }
+ndarray = { workspace = true }
+ndarray-linalg = { workspace = true }
+nom = { workspace = true }
+petgraph = { workspace = true }
+ratatui = { workspace = true }
+rayon = { workspace = true }
+thiserror = { workspace = true }
+vek = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+
+[lints]
+workspace = true

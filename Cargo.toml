@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/aoc-core", "crates/aoc-web", "crates/aoc"]
+members = ["crates/aoc-core", "crates/aoc-web", "crates/aoc-solutions", "crates/aoc"]
 resolver = "2"
 
 [workspace.package]
@@ -17,21 +17,24 @@ name = "aoc"
 
 # Single source of truth for every dependency version in the workspace.
 [workspace.dependencies]
-anyhow = "1.0.105"
+miette = { version = "7", features = ["fancy"] }
 bimap = "0.6.3"
 clap = { version = "4.6.10", features = ["derive"] }
+clap_complete = "4.6.12"
 crossterm = "0.29.0"
 directories = "6.0.0"
+htmd = "0.7"
 itertools = "0.15.0"
 linkme = "0.3.38"
 lasso = "0.7.3"
-lazy_static = "1.5.1"
+md-5 = "0.10.6"
 ndarray = "0.15.6"
 ndarray-linalg = { version = "0.16.0", features = ["netlib-system"] }
 nom = "8.0.0"
 petgraph = "0.8.3"
 ratatui = "0.30.2"
 rayon = "1.12.0"
+sha2 = "0.10.9"
 thiserror = "2.0.21"
 time = "0.3.55"
 ureq = "3.5.2"
@@ -42,3 +45,4 @@ rstest = "0.29.1"
 
 [workspace.lints.clippy]
 all = "warn"
+pedantic = "warn"

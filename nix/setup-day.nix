@@ -1,7 +1,7 @@
 {...}: {
   perSystem = {pkgs, ...}: {
     # `setup_day [--year <year>] <Day>`: scaffold
-    # crates/aoc/src/year<year>/day<NN>/mod.rs from templates/mod.rs (git-added).
+    # crates/aoc-solutions/src/year<year>/day<NN>/mod.rs from templates/mod.rs (git-added).
     # Puzzle inputs are not fetched here: the CLI auto-fetches them into the XDG
     # cache on first use (`aoc fetch`, `aoc run`, `aoc view-input`).
     # Defaults to year 2024; pass `--year 2025 <Day>` for a new season.
@@ -92,7 +92,7 @@
         echo "setting up day $day (year $year)"
 
         projdir=$(git rev-parse --show-toplevel)
-        daydir="$projdir/crates/aoc/src/year$year/day$(printf %02d "$day")"
+        daydir="$projdir/crates/aoc-solutions/src/year$year/day$(printf %02d "$day")"
         mkdir -p "$daydir"
         dayfile="$daydir/mod.rs"
         if [ -f "$dayfile" ]; then
