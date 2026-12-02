@@ -8,6 +8,9 @@ license.workspace = true
 
 [dependencies]
 directories = { workspace = true }
+htmd = { workspace = true }
+md-5 = { workspace = true }
+sha2 = { workspace = true }
 thiserror = { workspace = true }
 ureq = { workspace = true }
 

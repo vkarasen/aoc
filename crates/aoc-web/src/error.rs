@@ -2,7 +2,7 @@ use std::io;
 
 /// Everything that can go wrong when talking to adventofcode.com.
 ///
-/// Library crates in this workspace use `thiserror`; `anyhow` is reserved for
+/// Library crates in this workspace use `thiserror`; `miette` appears only in
 /// the binary crate (`crates/aoc`).
 #[derive(Debug, thiserror::Error)]
 pub enum WebError {
@@ -13,7 +13,15 @@ pub enum WebError {
     )]
     MissingSession,
 
-    /// The day is outside the 1..=25 range AoC uses.
+    /// The cookie was sent but adventofcode.com did not accept it (expired or
+    /// revoked, or a typo'd token). The payload is the source-specific hint from
+    /// [`Session::invalidation_hint`], so the message says which place to fix.
+    ///
+    /// [`Session::invalidation_hint`]: crate::session::Session::invalidation_hint
+    #[error("this session cookie does not work (invalid or expired) — {0}")]
+    SessionInvalid(String),
+
+    /// The day is outside the 1..=25 range `AoC` uses.
     #[error("invalid day {0}: Advent of Code runs days 1 through 25")]
     InvalidDay(u8),
 
