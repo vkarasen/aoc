@@ -39,6 +39,7 @@ thiserror = "2.0.21"
 time = "0.3.55"
 ureq = "3.5.2"
 vek = "0.17.2"
+winnow = "1.0.5"
 
 # --- dev-dependencies (shared) ---------------------------------------------
 rstest = "0.29.1"

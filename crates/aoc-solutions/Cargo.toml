@@ -23,6 +23,7 @@ ratatui = { workspace = true }
 rayon = { workspace = true }
 thiserror = { workspace = true }
 vek = { workspace = true }
+winnow = { workspace = true }
 
 [dev-dependencies]
 rstest = { workspace = true }
