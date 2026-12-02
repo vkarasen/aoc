@@ -8,6 +8,12 @@ pub type TableIdx = Vec2<usize>;
 
 pub type TableDir = Vec2<isize>;
 
+/// Parses a rectangular block of text into a `char` table.
+///
+/// # Errors
+///
+/// Returns [`crate::CoreError::Parse`] when the lines are not all the same
+/// length, so the character count does not match the `(height, width)` shape.
 pub fn parse_char_table(input: &str) -> Result<CharTable, crate::CoreError> {
     let mut height = 0;
     let mut width = 0;
@@ -25,11 +31,13 @@ pub fn parse_char_table(input: &str) -> Result<CharTable, crate::CoreError> {
     Ok(table)
 }
 
+#[must_use]
 pub fn into_shape(idx: TableIdx) -> Ix2 {
     let (a, b) = idx.yx().into_tuple();
     Ix2(a, b)
 }
 
+#[must_use]
 pub fn into_idx(shape: Ix2) -> TableIdx {
     TableIdx {
         x: shape[1],
@@ -37,10 +45,12 @@ pub fn into_idx(shape: Ix2) -> TableIdx {
     }
 }
 
+#[must_use]
 pub fn from_pattern(p: (usize, usize)) -> TableIdx {
     into_idx(Ix2(p.0, p.1))
 }
 
+#[must_use]
 pub fn shift(idx: TableIdx, step: TableDir) -> TableIdx {
     (idx.as_::<isize>() + step).as_()
 }
@@ -66,6 +76,7 @@ impl<'a, A> Iterator for Ray<'a, A> {
     }
 }
 
+#[must_use]
 pub fn cast_ray<A>(table: &Array2<A>, origin: TableIdx, direction: TableDir) -> Ray<'_, A> {
     Ray {
         table,
@@ -84,7 +95,7 @@ impl std::fmt::Debug for PPCharTable<'_> {
             ret.extend(row);
             ret.push('\n');
         }
-        write!(f, "{}", ret)
+        write!(f, "{ret}")
     }
 }
 
@@ -120,6 +131,6 @@ mod tests {
             .map(|(_, c)| *c)
             .collect();
 
-        assert_eq!(&ray, expected)
+        assert_eq!(&ray, expected);
     }
 }
