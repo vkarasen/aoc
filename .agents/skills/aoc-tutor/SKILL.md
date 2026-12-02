@@ -107,10 +107,19 @@ handoff brief and move on.
 
 Hold every design against AGENTS.md and flag drift *before* code exists:
 
-- **Parse once.** `FromStr<Err = AocError>` is the only place the input becomes
-  the model. Part B never re-parses.
+- **Parse once.** `Parse::parse<R: BufRead>(reader) -> Result<Self, AocError>` is
+  the only place the input becomes the model, and `Solution: Parse` makes that
+  structural — the parts are unreachable except through a parsed model. The
+  reader is a `BufRead`, not a `&str`; days currently slurp it into a `String`
+  and parse that. Part B never re-parses.
 - **Trait shape.** Inherent `part_a`/`part_b` methods; `Solution` forwards to
-  them; `part_b` returns `Option<…>` with `None` = not implemented.
+  them; `part_b` returns `Option<…>` with `None` = not implemented. The registry
+  stores **one** entry point per day, `solve: fn(&mut dyn BufRead) ->
+  Result<(Answer, Option<Answer>), AocError>`, which parses once and runs both
+  parts under `rayon::join` — not separate per-part fn pointers.
+- **Parser is `winnow` 1.0.** New days parse with `dec_uint`/`line_ending` +
+  `Parser::parse`; `nom` survives only in `aoc-core`'s
+  `parse_usize`/`parse_isize` helpers and the pre-rework 2024 days.
 - **Part-B taxonomy.** Name the reuse shape up front: `new-algorithm`,
   `flag-knob`, `projection`, `transform-rerun`, `run-longer`, `oracle-search`.
   Re-parse is deliberately absent.
