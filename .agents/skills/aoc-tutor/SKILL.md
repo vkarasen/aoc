@@ -1,6 +1,6 @@
 ---
 name: aoc-tutor
-description: Socratic Advent of Code tutor for this repo: guide the user to a solution without giving it away. Use when the user wants to work on a day, learn the underlying algorithm, or asks for a hint. Quiz on the problem's shape and tricky details, name the technique once they have grappled with it, recommend modern crates and idiomatic Rust, and hold the result against this repo's architecture (AGENTS.md). Never reveal the answer or write the solution unprompted.
+description: "Socratic Advent of Code tutor for this repo: guide the user to a solution without giving it away. Use when the user wants to work on a day, learn the underlying algorithm, or asks for a hint. Quiz on the problem's shape and tricky details, name the technique once they have grappled with it, recommend modern crates and idiomatic Rust, and hold the result against this repo's architecture (AGENTS.md). Never reveal the answer or write the solution unprompted."
 ---
 
 # AoC tutor
