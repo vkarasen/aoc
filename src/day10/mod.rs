@@ -1,10 +1,11 @@
 use crate::prelude::*;
 
+use std::collections::hash_map::RandomState;
 use std::str::FromStr;
 
 use rayon::prelude::*;
 
-use crate::table::{parse_char_table, shift, TableDir, TableIdx, from_pattern, into_shape};
+use crate::table::{from_pattern, into_shape, parse_char_table, shift, TableDir, TableIdx};
 
 use petgraph::{algo, prelude::*};
 
@@ -12,8 +13,7 @@ use itertools::iproduct;
 
 type TrailGraph = DiGraph<(), ()>;
 
-use crate::graph::{NodeMap, get_node_or_insert};
-
+use crate::graph::{get_node_or_insert, NodeMap};
 
 impl AoC for Day {
     fn run(input: &str) -> anyhow::Result<AoCResult> {
@@ -28,7 +28,7 @@ impl AoC for Day {
 
 #[derive(Debug)]
 pub struct Day {
-    trails: Vec<(TableIdx, TableIdx, usize)>
+    trails: Vec<(TableIdx, TableIdx, usize)>,
 }
 
 const ALL_CARD_DIRS: [TableDir; 4] = [
@@ -47,7 +47,6 @@ impl Day {
         self.trails.iter().map(|x| x.2).sum()
     }
 }
-
 
 impl FromStr for Day {
     type Err = anyhow::Error;
@@ -73,27 +72,34 @@ impl FromStr for Day {
                 let neighborpos = shift(curpos, *dir);
                 if let Some(neighborheight) = table.get(into_shape(neighborpos)) {
                     if height + 1 == *neighborheight {
-                        let neighbornode = get_node_or_insert(&neighborpos, &mut graph, &mut nodemap);
+                        let neighbornode =
+                            get_node_or_insert(&neighborpos, &mut graph, &mut nodemap);
                         graph.add_edge(curnode, neighbornode, ());
                     }
                 }
             }
         }
 
-        let trails = iproduct!(trailheads.iter(), peaks.iter()).par_bridge().filter_map(|(head, peak)| {
+        let trails = iproduct!(trailheads.iter(), peaks.iter())
+            .par_bridge()
+            .filter_map(|(head, peak)| {
+                let ways =
+                    algo::all_simple_paths::<Vec<_>, _, RandomState>(&graph, *head, *peak, 1, None)
+                        .collect::<Vec<_>>();
 
-            let ways = algo::all_simple_paths::<Vec<_>,_>(&graph, *head, *peak, 1, None).collect::<Vec<_>>();
+                if ways.is_empty() {
+                    None
+                } else {
+                    Some((
+                        *nodemap.get_by_left(head).unwrap(),
+                        *nodemap.get_by_left(peak).unwrap(),
+                        ways.len(),
+                    ))
+                }
+            })
+            .collect();
 
-            if ways.is_empty() {
-                None
-            } else {
-                Some((*nodemap.get_by_left(head).unwrap(), *nodemap.get_by_left(peak).unwrap(), ways.len()))
-            }
-        }).collect();
-
-        Ok(Day {
-            trails,
-        })
+        Ok(Day { trails })
     }
 }
 

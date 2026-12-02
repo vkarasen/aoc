@@ -92,8 +92,7 @@ impl Day {
                         };
 
                         let count_different_diag_regions = |x: &[TableDir]| -> usize {
-                            x
-                                .iter()
+                            x.iter()
                                 .filter_map(|dir| {
                                     if let Some(false) = check_diag(*dir) {
                                         Some(())
@@ -101,7 +100,8 @@ impl Day {
                                         None
                                     }
                                 })
-                                .count()};
+                                .count()
+                        };
 
                         match neighbordirs.len() {
                             0 => 4,
@@ -122,10 +122,10 @@ impl Day {
                                     neighbordirs[0].dot(neighbordirs[1]).abs(),
                                     neighbordirs[0].dot(neighbordirs[2]).abs(),
                                 ) {
-                                    (0,0) => (neighbordirs[0], neighbordirs[1]),
-                                    (1,0) => (neighbordirs[2], neighbordirs[0]),
-                                    (0,1) => (neighbordirs[1], neighbordirs[0]),
-                                        _ => unreachable!()
+                                    (0, 0) => (neighbordirs[0], neighbordirs[1]),
+                                    (1, 0) => (neighbordirs[2], neighbordirs[0]),
+                                    (0, 1) => (neighbordirs[1], neighbordirs[0]),
+                                    _ => unreachable!(),
                                 };
 
                                 count_different_diag_regions(&[center + tail, center - tail])

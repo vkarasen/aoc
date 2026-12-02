@@ -9,7 +9,7 @@ use nom::{
     error::Error,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    Finish, IResult,
+    Finish, IResult, Parser,
 };
 
 use itertools::Itertools;
@@ -32,14 +32,21 @@ pub struct Day {
 }
 
 fn in_correct_order(update: &Update, rules: &[PageOrderRule]) -> bool {
-    ! update.0.iter().combinations(2).map(|x| {
-        PageOrderRule {first: *x[1], second: *x[0]}
-    }).any(|rule| rules.contains(&rule)) 
+    !update
+        .0
+        .iter()
+        .combinations(2)
+        .map(|x| PageOrderRule {
+            first: *x[1],
+            second: *x[0],
+        })
+        .any(|rule| rules.contains(&rule))
 }
 
 fn first_violating_idc(update: &Update, rules: &[PageOrderRule]) -> Option<(usize, usize)> {
-    for rule in update.0.iter().combinations(2).map(|x| {
-        PageOrderRule {first: *x[1], second: *x[0]}
+    for rule in update.0.iter().combinations(2).map(|x| PageOrderRule {
+        first: *x[1],
+        second: *x[0],
     }) {
         if rules.contains(&rule) {
             let left = update.0.iter().position(|&r| r == rule.first).unwrap();
@@ -51,9 +58,11 @@ fn first_violating_idc(update: &Update, rules: &[PageOrderRule]) -> Option<(usiz
 }
 
 fn corrected_order(update: &Update, rules: &[PageOrderRule]) -> Update {
-    let relevant_rules: Vec<PageOrderRule> = rules.iter().cloned().filter(|r| {
-        update.0.contains(&r.first) && update.0.contains(&r.second)
-    }).collect();
+    let relevant_rules: Vec<PageOrderRule> = rules
+        .iter()
+        .filter(|r| update.0.contains(&r.first) && update.0.contains(&r.second))
+        .cloned()
+        .collect();
     //dbg!(&update, &relevant_rules);
     let mut retval = update.clone();
     while let Some((i1, i2)) = first_violating_idc(&retval, &relevant_rules) {
@@ -70,9 +79,9 @@ impl Day {
             .map(|u| in_correct_order(u, &self.rules))
     }
 
-    fn correct(&self) -> impl Iterator<Item=Update> + '_ {
+    fn correct(&self) -> impl Iterator<Item = Update> + '_ {
         self.updates.iter().filter_map(|u| {
-            if ! in_correct_order(u, &self.rules) {
+            if !in_correct_order(u, &self.rules) {
                 return Some(corrected_order(u, &self.rules));
             }
             None
@@ -80,16 +89,19 @@ impl Day {
     }
 
     fn part_a(&self) -> usize {
-        self.updates.iter().filter_map(|u| {
-            if in_correct_order(u, &self.rules) {
-                return Some(u.0[u.0.len()/2]);
-            }
-            None
-        }).sum()
+        self.updates
+            .iter()
+            .filter_map(|u| {
+                if in_correct_order(u, &self.rules) {
+                    return Some(u.0[u.0.len() / 2]);
+                }
+                None
+            })
+            .sum()
     }
 
     fn part_b(&self) -> usize {
-        self.correct().map(|u| { u.0[u.0.len()/2] }).sum()
+        self.correct().map(|u| u.0[u.0.len() / 2]).sum()
     }
 }
 
@@ -121,7 +133,8 @@ fn parse_day(input: &str) -> IResult<&str, Day> {
             terminated(separated_list1(newline, parse_update), newline),
         ),
         |(rules, updates)| -> anyhow::Result<Day> { Ok(Day { rules, updates }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -134,7 +147,8 @@ fn parse_page_order_rule(input: &str) -> IResult<&str, PageOrderRule> {
     map_res(
         separated_pair(parse_usize, tag("|"), parse_usize),
         |(first, second)| -> anyhow::Result<PageOrderRule> { Ok(PageOrderRule { first, second }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -144,7 +158,8 @@ fn parse_update(input: &str) -> IResult<&str, Update> {
     map_res(
         separated_list1(tag(","), parse_usize),
         |v| -> anyhow::Result<Update> { Ok(Update(v)) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[cfg(test)]
@@ -308,12 +323,14 @@ mod tests {
     #[rstest]
     fn test_correct(example_parsed: Day) {
         let corrected: Vec<Update> = example_parsed.correct().collect();
-        assert_eq!(corrected, [
-            Update([97,75,47,61,53].into()),
-            Update([61,29,13].into()),
-            Update([97,75,47,29,13].into()),
-        ]);
-        
+        assert_eq!(
+            corrected,
+            [
+                Update([97, 75, 47, 61, 53].into()),
+                Update([61, 29, 13].into()),
+                Update([97, 75, 47, 29, 13].into()),
+            ]
+        );
     }
     #[rstest]
     fn test_part_b(example_parsed: Day) {

@@ -11,7 +11,7 @@ use nom::{
     error::Error,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    Finish, IResult,
+    Finish, IResult, Parser,
 };
 
 impl AoC for Day {
@@ -19,8 +19,8 @@ impl AoC for Day {
         let parsed: Day = input.parse()?;
 
         Ok(AoCResult {
-            part_a : Some(parsed.total_distance()),
-            part_b : Some(parsed.similarity_score())
+            part_a: Some(parsed.total_distance()),
+            part_b: Some(parsed.similarity_score()),
         })
     }
 }
@@ -34,19 +34,19 @@ pub struct Day {
 impl Day {
     fn total_distance(&self) -> usize {
         zip(sorted(self.left.iter()), sorted(self.right.iter()))
-        .map(|(x, y)| {
-                x.abs_diff(*y)
-            }).sum()
+            .map(|(x, y)| x.abs_diff(*y))
+            .sum()
     }
 
     fn similarity_score(&self) -> usize {
         let counts = self.right.iter().counts();
-        self.left.iter().map(|x| {
-            match counts.get(x) {
+        self.left
+            .iter()
+            .map(|x| match counts.get(x) {
                 Some(val) => x * *val,
-                None => 0
-            }
-        }).sum()
+                None => 0,
+            })
+            .sum()
     }
 }
 
@@ -56,23 +56,32 @@ impl FromStr for Day {
     fn from_str(s: &str) -> anyhow::Result<Day> {
         match parse_two_lists(s).finish() {
             Ok(("", parsed)) => Ok(parsed),
-            Ok((rest, parsed)) => Err(anyhow::anyhow!("Successful parsed {:?}, but input was not fully consumed! ({:?})", parsed, rest)),
+            Ok((rest, parsed)) => Err(anyhow::anyhow!(
+                "Successful parsed {:?}, but input was not fully consumed! ({:?})",
+                parsed,
+                rest
+            )),
             Err(Error { input, code }) => Err(Error {
                 input: input.to_string(),
                 code,
-            }.into()),
+            }
+            .into()),
         }
     }
 }
 
 fn parse_two_lists(input: &str) -> IResult<&str, Day> {
     map_res(
-        terminated(separated_list1(newline, separated_pair(parse_usize, space1, parse_usize)), newline),
+        terminated(
+            separated_list1(newline, separated_pair(parse_usize, space1, parse_usize)),
+            newline,
+        ),
         |vec| -> anyhow::Result<Day> {
             let (left, right) = vec.into_iter().unzip();
             Ok(Day { left, right })
         },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[cfg(test)]

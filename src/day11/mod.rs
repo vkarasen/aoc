@@ -7,13 +7,8 @@ use std::collections::HashMap;
 type StoneMap = HashMap<usize, usize>;
 
 use nom::{
-    bytes::complete::tag,
-    character::complete::newline,
-    combinator::map_res,
-    error::Error,
-    multi::separated_list1,
-    sequence::terminated,
-    Finish, IResult,
+    bytes::complete::tag, character::complete::newline, combinator::map_res, error::Error,
+    multi::separated_list1, sequence::terminated, Finish, IResult, Parser,
 };
 
 impl AoC for Day {
@@ -29,7 +24,7 @@ impl AoC for Day {
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Day {
-    stones: StoneMap
+    stones: StoneMap,
 }
 
 impl Day {
@@ -43,7 +38,7 @@ impl Day {
 
     fn blink(&self) -> StoneIter {
         StoneIter {
-            stones : self.stones.clone()
+            stones: self.stones.clone(),
         }
     }
 }
@@ -72,43 +67,43 @@ fn parse_day(input: &str) -> IResult<&str, Day> {
     map_res(
         terminated(separated_list1(tag(" "), parse_usize), newline),
         |v: Vec<usize>| -> anyhow::Result<Day> {
-
             let mut stones = HashMap::new();
 
             for stone in v.into_iter() {
                 stones.entry(stone).and_modify(|s| *s += 1).or_insert(1);
             }
 
-            Ok(Day {
-                stones
-            })
+            Ok(Day { stones })
         },
-    )(input)
+    )
+    .parse(input)
 }
 
-
-
 struct StoneIter {
-    stones: StoneMap
+    stones: StoneMap,
 }
 
 impl StoneIter {
     fn blink(&self) -> StoneMap {
         let mut retval = HashMap::new();
         for (stone, number) in self.stones.iter() {
-            let mut interr = |stone: usize| {retval.entry(stone).and_modify(|s| *s += *number).or_insert(*number); };
-            let stonestr = format!("{}", &stone);
+            let mut interr = |stone: usize| {
+                retval
+                    .entry(stone)
+                    .and_modify(|s| *s += *number)
+                    .or_insert(*number);
+            };
+            let stonestr = format!("{}", stone);
             if *stone == 0 {
                 interr(1);
             } else if stonestr.len() % 2 == 0 {
-                interr(stonestr[..stonestr.len()/2].parse().unwrap());
-                interr(stonestr[stonestr.len()/2..].parse().unwrap());
+                interr(stonestr[..stonestr.len() / 2].parse().unwrap());
+                interr(stonestr[stonestr.len() / 2..].parse().unwrap());
             } else {
-                interr(stone*2024);
+                interr(stone * 2024);
             }
         }
         retval
-
     }
 }
 
@@ -137,7 +132,7 @@ mod tests {
     #[fixture]
     fn example_parsed() -> Day {
         Day {
-            stones : [(17, 1), (125, 1)].into()
+            stones: [(17, 1), (125, 1)].into(),
         }
     }
 

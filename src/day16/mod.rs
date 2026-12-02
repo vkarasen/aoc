@@ -2,31 +2,27 @@ use crate::prelude::*;
 
 use std::str::FromStr;
 
-use crate::table::{
-    from_pattern, into_shape, parse_char_table, shift, CharTable, PPCharTable, TableDir, TableIdx,
-};
-
-use std::collections::VecDeque;
-
+use crate::table::{parse_char_table, CharTable};
 
 impl AoC for Day {
     fn run(input: &str) -> anyhow::Result<AoCResult> {
-        let parsed: Day = input.parse()?;
+        // Parsing is the only work done for this day so far; the value is
+        // discarded but `?` still reports malformed input.
+        input.parse::<Day>()?;
 
         Ok(AoCResult {
-            part_a : None,
-            part_b : None
+            part_a: None,
+            part_b: None,
         })
     }
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Day {
-    table : CharTable
+    table: CharTable,
 }
 
-impl Day {
-}
+impl Day {}
 
 impl FromStr for Day {
     type Err = anyhow::Error;
@@ -36,7 +32,6 @@ impl FromStr for Day {
         Ok(Day { table })
     }
 }
-
 
 #[cfg(test)]
 mod tests {

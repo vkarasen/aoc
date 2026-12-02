@@ -4,11 +4,9 @@ use std::str::FromStr;
 
 use std::collections::HashMap;
 
-use itertools::{Itertools, iproduct};
+use itertools::{iproduct, Itertools};
 
-use crate::table::{
-    into_idx, cast_ray, parse_char_table, CharTable, TableDir, TableIdx,
-};
+use crate::table::{cast_ray, into_idx, parse_char_table, CharTable, TableDir, TableIdx};
 
 use ndarray::Ix2;
 
@@ -30,15 +28,15 @@ pub struct Day {
 }
 
 impl Day {
-    fn is_antinode_for(&self, pos: TableIdx) -> impl Iterator<Item=char> + '_ {
+    fn is_antinode_for(&self, pos: TableIdx) -> impl Iterator<Item = char> + '_ {
         self.antennas.iter().filter_map(move |(a, v)| {
             for x in v.iter().combinations(2) {
-                let mut dists : Vec<TableDir> = vec![x[0].as_() - pos.as_(), x[1].as_() - pos.as_()];
+                let mut dists: Vec<TableDir> = vec![x[0].as_() - pos.as_(), x[1].as_() - pos.as_()];
                 dists.sort_by_key(|a| a.magnitude_squared());
 
                 //dbg!(&dists);
 
-                if  2*dists[0].as_() == dists[1].as_() {
+                if 2 * dists[0].as_() == dists[1].as_() {
                     //dbg!(a, &pos);
                     return Some(*a);
                 }
@@ -49,19 +47,27 @@ impl Day {
 
     fn part_a(&self) -> usize {
         let (height, width) = self.table.dim();
-        iproduct!(0..width, 0..height).filter(|(x, y)| {
-            let idx = into_idx(Ix2(*x, *y));
-            self.is_antinode_for(idx).next().is_some()
-        }).count()
+        iproduct!(0..width, 0..height)
+            .filter(|(x, y)| {
+                let idx = into_idx(Ix2(*x, *y));
+                self.is_antinode_for(idx).next().is_some()
+            })
+            .count()
     }
 
     fn part_b(&self) -> usize {
-        self.antennas.values().flat_map(|v| {
-            v.iter().combinations(2).flat_map(|dvec| {
-                let dir = dvec[1].as_() - dvec[0].as_();
-                cast_ray(&self.table, *dvec[0], dir).chain(cast_ray(&self.table, *dvec[1], -dir)).map(|(pos, _v)| pos)
+        self.antennas
+            .values()
+            .flat_map(|v| {
+                v.iter().combinations(2).flat_map(|dvec| {
+                    let dir = dvec[1].as_() - dvec[0].as_();
+                    cast_ray(&self.table, *dvec[0], dir)
+                        .chain(cast_ray(&self.table, *dvec[1], -dir))
+                        .map(|(pos, _v)| pos)
+                })
             })
-        }).unique().count()
+            .unique()
+            .count()
     }
 }
 
@@ -140,7 +146,8 @@ mod tests {
                         TableIdx { x: 5, y: 2 },
                         TableIdx { x: 7, y: 3 },
                         TableIdx { x: 4, y: 4 },
-                    ].into(),
+                    ]
+                    .into(),
                 ),
                 (
                     'A',
@@ -148,7 +155,8 @@ mod tests {
                         TableIdx { x: 6, y: 5 },
                         TableIdx { x: 8, y: 8 },
                         TableIdx { x: 9, y: 9 },
-                    ].into(),
+                    ]
+                    .into(),
                 ),
             ]
             .into(),
@@ -167,10 +175,7 @@ mod tests {
     #[case(TableIdx { x: 0, y: 0 }, vec![])]
     fn test_antinodes(example_parsed: Day, #[case] pos: TableIdx, #[case] expected: Vec<char>) {
         let antinodes: HashSet<char> = example_parsed.is_antinode_for(pos).collect();
-        assert_eq!(
-            antinodes,
-            expected.into_iter().collect()
-        )
+        assert_eq!(antinodes, expected.into_iter().collect())
     }
 
     #[rstest]

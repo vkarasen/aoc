@@ -3,14 +3,14 @@ use crate::prelude::*;
 use std::str::FromStr;
 
 use nom::{
+    branch::alt,
     bytes::complete::{tag, take},
     character::complete::char,
     combinator::{map_res, not, peek},
-    branch::alt,
     error::Error,
-    multi::{many1, many0},
+    multi::{many0, many1},
     sequence::{delimited, pair, preceded, separated_pair, terminated},
-    Finish, IResult,
+    Finish, IResult, Parser,
 };
 
 impl AoC for Day {
@@ -19,7 +19,7 @@ impl AoC for Day {
 
         Ok(AoCResult {
             part_a: Some(parsed.part_a()),
-            part_b: Some(parsed.part_b())
+            part_b: Some(parsed.part_b()),
         })
     }
 }
@@ -33,7 +33,7 @@ pub struct Day {
 enum Instruction {
     Mul { left: usize, right: usize },
     Do,
-    Dont
+    Dont,
 }
 
 impl Day {
@@ -50,9 +50,15 @@ impl Day {
         let mut acc = 0;
         for ins in &self.instr {
             match ins {
-                Instruction::Mul{left, right} if enable => { acc += left * right; },
-                Instruction::Do if use_enable => { enable = true; },
-                Instruction::Dont if use_enable => { enable = false; },
+                Instruction::Mul { left, right } if enable => {
+                    acc += left * right;
+                }
+                Instruction::Do if use_enable => {
+                    enable = true;
+                }
+                Instruction::Dont if use_enable => {
+                    enable = false;
+                }
                 _ => {}
             }
         }
@@ -88,40 +94,41 @@ fn parse_mul(input: &str) -> IResult<&str, Instruction> {
             char(')'),
         ),
         |(left, right)| -> anyhow::Result<Instruction> { Ok(Instruction::Mul { left, right }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 fn parse_do(input: &str) -> IResult<&str, Instruction> {
-    map_res(
-        tag("do()"),
-        |_| -> anyhow::Result<Instruction> { Ok(Instruction::Do) }
-    )(input)
-    }
+    map_res(tag("do()"), |_| -> anyhow::Result<Instruction> {
+        Ok(Instruction::Do)
+    })
+    .parse(input)
+}
 
 fn parse_dont(input: &str) -> IResult<&str, Instruction> {
-    map_res(
-        tag("don't()"),
-        |_| -> anyhow::Result<Instruction> { Ok(Instruction::Dont) }
-    )(input)
+    map_res(tag("don't()"), |_| -> anyhow::Result<Instruction> {
+        Ok(Instruction::Dont)
+    })
+    .parse(input)
 }
 
 fn parse_instruction(input: &str) -> IResult<&str, Instruction> {
-    alt((parse_mul, parse_do, parse_dont))(input)
+    alt((parse_mul, parse_do, parse_dont)).parse(input)
 }
 
-
 fn parse_garbage(input: &str) -> IResult<&str, Vec<((), &str)>> {
-    many0(pair(not(peek(parse_instruction)), take(1usize)))(input)
+    many0(pair(not(peek(parse_instruction)), take(1usize))).parse(input)
 }
 
 fn parse_day(input: &str) -> IResult<&str, Day> {
     map_res(
         terminated(
             many1(preceded(parse_garbage, parse_instruction)),
-            parse_garbage
+            parse_garbage,
         ),
         |instr| -> anyhow::Result<Day> { Ok(Day { instr }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[cfg(test)]

@@ -31,7 +31,7 @@ pub fn into_shape(idx: TableIdx) -> Ix2 {
 pub fn into_idx(shape: Ix2) -> TableIdx {
     TableIdx {
         x: shape[1],
-        y: shape[0]
+        y: shape[0],
     }
 }
 
@@ -50,24 +50,21 @@ pub struct Ray<'a, A> {
     direction: TableDir,
 }
 
-impl <'a, A> Iterator for Ray<'a, A> {
+impl<'a, A> Iterator for Ray<'a, A> {
     type Item = (TableIdx, &'a A);
 
     fn next(&mut self) -> Option<Self::Item> {
-
-        let cur= self.table.get(into_shape(self.coord))?;
+        let cur = self.table.get(into_shape(self.coord))?;
 
         let retpos = self.coord;
 
         self.coord = shift(self.coord, self.direction);
 
         Some((retpos, cur))
-
-
     }
 }
 
-pub fn cast_ray<A>(table: &Array2<A>, origin: TableIdx, direction: TableDir) -> Ray<A> {
+pub fn cast_ray<A>(table: &Array2<A>, origin: TableIdx, direction: TableDir) -> Ray<'_, A> {
     Ray {
         table,
         coord: origin,
@@ -85,16 +82,15 @@ impl std::fmt::Debug for PPCharTable<'_> {
             ret.extend(row);
             ret.push('\n');
         }
-        write!(f, "{}", &ret)
+        write!(f, "{}", ret)
     }
 }
 
-impl <'a>From<&'a CharTable> for PPCharTable<'a> {
+impl<'a> From<&'a CharTable> for PPCharTable<'a> {
     fn from(table: &'a CharTable) -> Self {
         Self(table)
     }
 }
- 
 
 #[cfg(test)]
 mod tests {
@@ -105,22 +101,23 @@ mod tests {
 
     #[fixture]
     fn rect_table() -> CharTable {
-        arr2(&[
-            ['A', 'B', 'C'],
-            ['D', 'E', 'F']
-        ])
-
-
+        arr2(&[['A', 'B', 'C'], ['D', 'E', 'F']])
     }
 
     #[rstest]
     #[case(TableIdx::new(0, 0), TableDir::new(0, 1), "AD")]
     #[case(TableIdx::new(0, 0), TableDir::new(1, 1), "AE")]
     #[case(TableIdx::new(0, 0), TableDir::new(1, 0), "ABC")]
-    fn test_rays(rect_table: CharTable, #[case] origin: TableIdx, #[case] direction: TableDir, #[case] expected: &str) {
-        let ray: String = cast_ray(&rect_table, origin, direction).map(|(_, c)| *c).collect();
+    fn test_rays(
+        rect_table: CharTable,
+        #[case] origin: TableIdx,
+        #[case] direction: TableDir,
+        #[case] expected: &str,
+    ) {
+        let ray: String = cast_ray(&rect_table, origin, direction)
+            .map(|(_, c)| *c)
+            .collect();
 
         assert_eq!(&ray, expected)
-
     }
 }

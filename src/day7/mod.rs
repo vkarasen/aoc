@@ -9,10 +9,10 @@ use nom::{
     error::Error,
     multi::separated_list1,
     sequence::{separated_pair, terminated},
-    Finish, IResult,
+    Finish, IResult, Parser,
 };
 
-use itertools::{Itertools, repeat_n};
+use itertools::{repeat_n, Itertools};
 
 impl AoC for Day {
     fn run(input: &str) -> anyhow::Result<AoCResult> {
@@ -39,14 +39,10 @@ impl Day {
         self.evaluates_with(&["*", "+", "||"]).sum()
     }
 
-    fn evaluates_with<'a>(&'a self, ops: &'a [&'static str]) -> impl Iterator<Item=usize> + '_ {
-        self.entries.iter().filter_map(|e| {
-            if e.evaluates(ops) {
-                Some(e.left)
-            } else {
-                None
-            }
-        })
+    fn evaluates_with<'a>(&'a self, ops: &'a [&'static str]) -> impl Iterator<Item = usize> + 'a {
+        self.entries
+            .iter()
+            .filter_map(|e| if e.evaluates(ops) { Some(e.left) } else { None })
     }
 }
 
@@ -74,7 +70,8 @@ fn parse_day(input: &str) -> IResult<&str, Day> {
     map_res(
         terminated(separated_list1(newline, parse_entry), newline),
         |entries| -> anyhow::Result<Day> { Ok(Day { entries }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -90,14 +87,18 @@ impl Entry {
             let mut acc = self.right[0];
             for (op, val) in ops.into_iter().zip(self.right.iter().skip(1)) {
                 match *op {
-                    "+" => { acc += val; },
-                    "*" => { acc *= val; },
-                    "||" => { 
+                    "+" => {
+                        acc += val;
+                    }
+                    "*" => {
+                        acc *= val;
+                    }
+                    "||" => {
                         let numdigits = val.checked_ilog10().unwrap_or(0) + 1;
                         let acc_shifted = acc * (10_i32.pow(numdigits)) as usize;
                         acc = acc_shifted + val;
-                    },
-                    _ => unreachable!()
+                    }
+                    _ => unreachable!(),
                 }
                 if acc > self.left {
                     break;
@@ -119,7 +120,8 @@ fn parse_entry(input: &str) -> IResult<&str, Entry> {
             separated_list1(tag(" "), parse_usize),
         ),
         |(left, right)| -> anyhow::Result<Entry> { Ok(Entry { left, right }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[cfg(test)]
@@ -182,7 +184,8 @@ mod tests {
                     left: 292,
                     right: [11, 6, 16, 20].into(),
                 },
-            ].into(),
+            ]
+            .into(),
         }
     }
 

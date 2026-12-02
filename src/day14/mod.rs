@@ -2,7 +2,7 @@ use crate::prelude::*;
 
 use std::str::FromStr;
 
-use crate::table::{TableDir, TableIdx, PPCharTable, CharTable, into_shape};
+use crate::table::{into_shape, CharTable, PPCharTable, TableDir, TableIdx};
 
 use nom::{
     bytes::complete::tag,
@@ -11,7 +11,7 @@ use nom::{
     error::Error,
     multi::separated_list1,
     sequence::{preceded, separated_pair, terminated},
-    Finish, IResult,
+    Finish, IResult, Parser,
 };
 
 impl AoC for Day {
@@ -50,16 +50,16 @@ impl Day {
         let mut min_safety_factor = usize::MAX;
         let mut ret = 0;
         let mut tree = String::new();
-        for cur in 1..bathroom.width*bathroom.height {
+        for cur in 1..bathroom.width * bathroom.height {
             bathroom.walk(1);
             let safety_factor = bathroom.quadrants().safety_factor();
             if safety_factor < min_safety_factor {
                 min_safety_factor = safety_factor;
                 ret = cur;
-                tree = format!("{}", &bathroom);
+                tree = format!("{}", bathroom);
             }
         }
-        println!("{}", &tree);
+        println!("{}", tree);
         ret
     }
 }
@@ -94,7 +94,8 @@ fn parse_day(input: &str) -> IResult<&str, Day> {
             let robots = x.into_iter().map(|(p, v)| Robot { p, v }).collect();
             Ok(Day { robots })
         },
-    )(input)
+    )
+    .parse(input)
 }
 
 fn parse_p(input: &str) -> IResult<&str, TableIdx> {
@@ -104,7 +105,8 @@ fn parse_p(input: &str) -> IResult<&str, TableIdx> {
             separated_pair(parse_usize, tag(","), parse_usize),
         ),
         |(x, y)| -> anyhow::Result<TableIdx> { Ok(TableIdx::new(x, y)) },
-    )(input)
+    )
+    .parse(input)
 }
 
 fn parse_v(input: &str) -> IResult<&str, TableDir> {
@@ -114,7 +116,8 @@ fn parse_v(input: &str) -> IResult<&str, TableDir> {
             separated_pair(parse_isize, tag(","), parse_isize),
         ),
         |(x, y)| -> anyhow::Result<TableDir> { Ok(TableDir::new(x, y)) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[derive(Debug, PartialEq, Eq, Copy, Clone)]
@@ -137,19 +140,25 @@ impl std::fmt::Display for Bathroom {
             let elem = table.get_mut(into_shape(robot.p)).unwrap();
             match elem {
                 '.' => *elem = '1',
-                ref val if val.is_ascii_hexdigit() => *elem = char::from_digit(val.to_digit(16).unwrap() + 1, 16).unwrap(),
-                _ => unreachable!()
+                ref val if val.is_ascii_hexdigit() => {
+                    *elem = char::from_digit(val.to_digit(16).unwrap() + 1, 16).unwrap()
+                }
+                _ => unreachable!(),
             }
         }
 
         let center = self.center();
 
         for y in 0..self.height {
-            *table.get_mut(into_shape(TableIdx::new(center.x, y))).unwrap() = ' ';
+            *table
+                .get_mut(into_shape(TableIdx::new(center.x, y)))
+                .unwrap() = ' ';
         }
 
         for x in 0..self.width {
-            *table.get_mut(into_shape(TableIdx::new(x, center.y))).unwrap() = ' ';
+            *table
+                .get_mut(into_shape(TableIdx::new(x, center.y)))
+                .unwrap() = ' ';
         }
 
         write!(f, "{:?}", PPCharTable::from(&table))
@@ -177,7 +186,7 @@ impl Bathroom {
             (Greater, Less) => Some(2),
             (Less, Greater) => Some(1),
             (Greater, Greater) => Some(0),
-            (_, _) => None
+            (_, _) => None,
         }
     }
 
@@ -197,8 +206,10 @@ impl Bathroom {
 impl Robot {
     fn walk(&mut self, width: usize, height: usize, duration: isize) {
         let beeg = self.p.as_::<i64>() + duration as i64 * self.v.as_::<i64>();
-        self.p = TableIdx::new(beeg.x.rem_euclid(width.try_into().unwrap()) as usize, beeg.y.rem_euclid(height.try_into().unwrap()) as usize);
-
+        self.p = TableIdx::new(
+            beeg.x.rem_euclid(width.try_into().unwrap()) as usize,
+            beeg.y.rem_euclid(height.try_into().unwrap()) as usize,
+        );
     }
 }
 
@@ -210,7 +221,6 @@ impl Quadrants {
         self.0.iter().product()
     }
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -303,6 +313,5 @@ mod tests {
         let mut bathroom = example_parsed.bathroom(11, 7);
         bathroom.walk(100);
         assert_eq!(bathroom.quadrants().safety_factor(), 12)
-
     }
 }

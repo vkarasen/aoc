@@ -106,7 +106,7 @@ impl Day {
             dirs: self.moves.clone().into_iter().rev().collect(),
             shape: Vec::new(),
             visit: Vec::new(),
-            last_board
+            last_board,
         }
     }
 
@@ -119,7 +119,7 @@ impl Day {
             dirs: self.moves.clone().into_iter().rev().collect(),
             shape: Vec::new(),
             visit: Vec::new(),
-            last_board
+            last_board,
         }
     }
 }
@@ -177,7 +177,7 @@ impl<'a> Iterator for Robot<'a> {
         let mut can_move = true;
         while let Some(cur) = self.visit.pop() {
             match (cur.shape, dirchar) {
-                ('@' | 'O', _) | ('[' | ']', '<' | '>')  => {
+                ('@' | 'O', _) | ('[' | ']', '<' | '>') => {
                     self.shape.push(cur);
                     let look = shift(cur.pos, dir);
                     self.visit.push(Elem {
@@ -190,14 +190,17 @@ impl<'a> Iterator for Robot<'a> {
                     break;
                 }
                 ('.', _) => {}
-                ('[', _)  => {
+                ('[', _) => {
                     self.shape.push(cur);
                     let look = shift(cur.pos, dir);
                     self.visit.push(Elem {
                         pos: look,
                         shape: *self.table.get(into_shape(look)).unwrap(),
                     });
-                    let comrade = Elem { pos : shift(cur.pos, TableDir::new(1, 0)), shape : ']' };
+                    let comrade = Elem {
+                        pos: shift(cur.pos, TableDir::new(1, 0)),
+                        shape: ']',
+                    };
                     self.shape.push(comrade);
                     let look = shift(comrade.pos, dir);
                     self.visit.push(Elem {
@@ -205,14 +208,17 @@ impl<'a> Iterator for Robot<'a> {
                         shape: *self.table.get(into_shape(look)).unwrap(),
                     });
                 }
-                (']', _)  => {
+                (']', _) => {
                     self.shape.push(cur);
                     let look = shift(cur.pos, dir);
                     self.visit.push(Elem {
                         pos: look,
                         shape: *self.table.get(into_shape(look)).unwrap(),
                     });
-                    let comrade = Elem { pos : shift(cur.pos, TableDir::new(-1, 0)), shape : '[' };
+                    let comrade = Elem {
+                        pos: shift(cur.pos, TableDir::new(-1, 0)),
+                        shape: '[',
+                    };
                     self.shape.push(comrade);
                     let look = shift(comrade.pos, dir);
                     self.visit.push(Elem {

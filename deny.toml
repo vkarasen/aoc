@@ -1,0 +1,23 @@
+[advisories]
+version = 2
+yanked = "deny"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[licenses]
+version = 2
+# Exactly the SPDX ids the current dependency tree uses — no blanket allow.
+#   MIT, Apache-2.0   — permissive baseline, used by the vast majority of crates
+#   BSD-2-Clause      — zerocopy (via ahash/lasso and rand_chacha)
+#   Unicode-3.0       — unicode-ident (via proc-macro2)
+#   Zlib              — foldhash (via petgraph's hashbrown 0.15)
+# Anything else would need a deliberate entry here; cargo-deny will fail on it.
+allow = ["MIT", "Apache-2.0", "BSD-2-Clause", "Unicode-3.0", "Zlib"]
+confidence-threshold = 0.93
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

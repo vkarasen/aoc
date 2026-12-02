@@ -101,7 +101,7 @@ impl FileSystem {
             while let Some(entry) = it.next_back() {
                 if entry.id == Some(id) {
                     ret = *entry;
-                    break
+                    break;
                 } else {
                     tail.push(*entry);
                 }
@@ -114,7 +114,7 @@ impl FileSystem {
             for entry in it.by_ref() {
                 if entry.id.is_none() && entry.size >= copy_from.size {
                     ret = *entry;
-                    break
+                    break;
                 } else {
                     entries.push(*entry);
                 }
@@ -127,15 +127,24 @@ impl FileSystem {
             (_, 0) => {
                 // do nothing, just restore the clone
                 entries.push(copy_from);
-            },
+            }
             (from_size, mut to_size) => {
                 let size = from_size.min(to_size);
-                entries.push(Entry { size, id : copy_from.id});
+                entries.push(Entry {
+                    size,
+                    id: copy_from.id,
+                });
                 to_size -= size;
                 if to_size > 0 {
-                    entries.push(Entry { size: to_size, id : None});
+                    entries.push(Entry {
+                        size: to_size,
+                        id: None,
+                    });
                 }
-                tail.push(Entry{ size: from_size, id: None});
+                tail.push(Entry {
+                    size: from_size,
+                    id: None,
+                });
                 entries.extend(&mut it);
             }
         }
@@ -143,7 +152,6 @@ impl FileSystem {
         entries.extend(tail.iter().rev());
         Self { entries }
     }
-
 
     fn defrag_block(&self) -> Self {
         let mut entries = Vec::new();
@@ -178,14 +186,19 @@ impl FileSystem {
             }
 
             match (copy_to.size, copy_from.size) {
-                (_, 0) => { break; },
-                (0, _) => { 
+                (_, 0) => {
+                    break;
+                }
+                (0, _) => {
                     entries.push(copy_from);
                     break;
-                },
+                }
                 (a, b) => {
                     let size = a.min(b);
-                    let commit = Entry { size , id : copy_from.id };
+                    let commit = Entry {
+                        size,
+                        id: copy_from.id,
+                    };
                     entries.push(commit);
                     copy_to.size -= size;
                     copy_from.size -= size;
@@ -212,7 +225,7 @@ impl std::fmt::Display for FileSystem {
                 }
             }
         }
-        write!(f, "{}", &s)
+        write!(f, "{}", s)
     }
 }
 

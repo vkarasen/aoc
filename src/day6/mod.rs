@@ -42,7 +42,7 @@ impl Day {
         None
     }
 
-    fn walk(&self) -> GuardPath {
+    fn walk(&self) -> GuardPath<'_> {
         GuardPath {
             table: &self.table,
             guard: Guard {
@@ -55,7 +55,7 @@ impl Day {
     fn is_stuck(&self) -> bool {
         let mut trace: HashSet<Guard> = HashSet::new();
         for guard in self.walk() {
-            if ! trace.insert(guard) {
+            if !trace.insert(guard) {
                 return true;
             }
         }

@@ -4,17 +4,17 @@ use std::str::FromStr;
 
 use std::collections::HashMap;
 
-use lasso::{Spur, RodeoReader, Rodeo};
+use lasso::{Rodeo, RodeoReader, Spur};
 
 use nom::{
-    character::complete::{newline, one_of, alphanumeric1},
-    bytes::complete::{tag, take_while},
     branch::alt,
+    bytes::complete::tag,
+    character::complete::{alphanumeric1, newline, one_of},
     combinator::map_res,
     error::Error,
     multi::separated_list1,
-    sequence::{separated_pair, terminated, tuple, delimited},
-    Finish, IResult,
+    sequence::{delimited, separated_pair, terminated},
+    Finish, IResult, Parser,
 };
 
 impl AoC for Day {
@@ -22,8 +22,8 @@ impl AoC for Day {
         let parsed: Day = input.parse()?;
 
         Ok(AoCResult {
-            part_a : Some(parsed.part_a()),
-            part_b : None
+            part_a: Some(parsed.part_a()),
+            part_b: None,
         })
     }
 }
@@ -32,12 +32,11 @@ impl AoC for Day {
 pub struct Day {
     device: HashMap<Spur, NodeExpr>,
     rodeo: RodeoReader,
-    outputs: Vec<Spur>
+    outputs: Vec<Spur>,
 }
 
 impl Day {
     fn calc_state(&self, spur: &Spur, cache: &mut HashMap<Spur, bool>) -> bool {
-
         if let Some(ret) = cache.get(spur) {
             *ret
         } else {
@@ -51,25 +50,24 @@ impl Day {
             cache.insert(*spur, ret);
             ret
         }
-
     }
 
     fn part_a(&self) -> usize {
-
         let mut cache = HashMap::new();
 
-        let binstr: String = self.outputs.iter().map(|s| {
-            match self.calc_state(s, &mut cache) {
+        let binstr: String = self
+            .outputs
+            .iter()
+            .map(|s| match self.calc_state(s, &mut cache) {
                 true => '1',
-                false => '0'
-            }
-        }).collect();
+                false => '0',
+            })
+            .collect();
 
         //dbg!(&binstr);
 
         usize::from_str_radix(&binstr, 2).unwrap()
     }
-
 }
 
 impl FromStr for Day {
@@ -78,11 +76,16 @@ impl FromStr for Day {
     fn from_str(s: &str) -> anyhow::Result<Day> {
         match parse_day(s).finish() {
             Ok(("", parsed)) => Ok(parsed),
-            Ok((rest, parsed)) => Err(anyhow::anyhow!("Successful parsed {:?}, but input was not fully consumed! ({:?})", parsed, rest)),
+            Ok((rest, parsed)) => Err(anyhow::anyhow!(
+                "Successful parsed {:?}, but input was not fully consumed! ({:?})",
+                parsed,
+                rest
+            )),
             Err(Error { input, code }) => Err(Error {
                 input: input.to_string(),
                 code,
-            }.into()),
+            }
+            .into()),
         }
     }
 }
@@ -110,7 +113,7 @@ fn parse_day(input: &str) -> IResult<&str, Day> {
                     "AND" => NodeExpr::And(leftspur, rightspur),
                     "OR" => NodeExpr::Or(leftspur, rightspur),
                     "XOR" => NodeExpr::Xor(leftspur, rightspur),
-                    _ => unreachable!()
+                    _ => unreachable!(),
                 };
 
                 device.insert(rodeo.get_or_intern(node), gate);
@@ -121,53 +124,55 @@ fn parse_day(input: &str) -> IResult<&str, Day> {
             }
             outputs.sort();
             //dbg!(&outputs);
-            let outputs = outputs.into_iter().rev().map(|x| rodeo.get_or_intern(x)).collect();
-            Ok(Day{
+            let outputs = outputs
+                .into_iter()
+                .rev()
+                .map(|x| rodeo.get_or_intern(x))
+                .collect();
+            Ok(Day {
                 device,
-                outputs, 
-                rodeo: rodeo.into_reader()
+                outputs,
+                rodeo: rodeo.into_reader(),
             })
-
-        }
-    )(input)
+        },
+    )
+    .parse(input)
 }
 
 fn parse_const(input: &str) -> IResult<&str, (&str, NodeExpr)> {
     map_res(
-        separated_pair(
-            alphanumeric1,
-            tag(": "),
-            one_of("01")
-        ),
+        separated_pair(alphanumeric1, tag(": "), one_of("01")),
         |(node, val)| -> anyhow::Result<(&str, NodeExpr)> {
             let b = match val {
                 '0' => false,
                 '1' => true,
-                _ => unreachable!()
+                _ => unreachable!(),
             };
             Ok((node, NodeExpr::Const(b)))
-        }
-    )(input)
+        },
+    )
+    .parse(input)
 }
 
 fn parse_gate(input: &str) -> IResult<&str, ((&str, &str, &str), &str)> {
     separated_pair(
-        tuple((
+        (
             alphanumeric1,
             delimited(tag(" "), alt((tag("AND"), tag("OR"), tag("XOR"))), tag(" ")),
-            alphanumeric1
-        )),
+            alphanumeric1,
+        ),
         tag(" -> "),
-        alphanumeric1
-    )(input)
+        alphanumeric1,
+    )
+    .parse(input)
 }
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
-enum NodeExpr{
+enum NodeExpr {
     Const(bool),
     And(Spur, Spur),
     Or(Spur, Spur),
-    Xor(Spur, Spur)
+    Xor(Spur, Spur),
 }
 
 #[cfg(test)]

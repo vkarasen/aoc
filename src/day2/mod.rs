@@ -8,7 +8,7 @@ use nom::{
     error::Error,
     multi::separated_list1,
     sequence::terminated,
-    Finish, IResult,
+    Finish, IResult, Parser,
 };
 
 use itertools::Itertools;
@@ -68,21 +68,23 @@ impl FromStr for Day {
 }
 
 fn parse_u32(input: &str) -> IResult<&str, u32> {
-    map_res(digit1, str::parse)(input)
+    map_res(digit1, str::parse).parse(input)
 }
 
 fn parse_level(input: &str) -> IResult<&str, Report> {
     map_res(
         separated_list1(space1, parse_u32),
         |lst| -> anyhow::Result<Report> { Ok(lst.into()) },
-    )(input)
+    )
+    .parse(input)
 }
 
 fn parse_day(input: &str) -> IResult<&str, Day> {
     map_res(
         terminated(separated_list1(newline, parse_level), newline),
         |reports| -> anyhow::Result<Day> { Ok(Day { reports }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[derive(Debug, PartialEq, Eq, Default)]
@@ -108,12 +110,18 @@ impl Report {
     }
 
     fn safety_dampen(&self, idx: usize) -> Self {
-        let arr = self.0.clone().into_iter().enumerate().filter_map(|(i, val)| {
-            if i == idx {
-                return None;
-            }
-            Some(val)
-        }).collect::<Vec<u32>>();
+        let arr = self
+            .0
+            .clone()
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, val)| {
+                if i == idx {
+                    return None;
+                }
+                Some(val)
+            })
+            .collect::<Vec<u32>>();
         Report(arr)
     }
 
@@ -131,7 +139,6 @@ impl Report {
         false
     }
 }
-
 
 #[cfg(test)]
 mod tests {

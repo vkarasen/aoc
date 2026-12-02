@@ -15,8 +15,8 @@ use nom::{
     combinator::map_res,
     error::Error,
     multi::{count, separated_list1},
-    sequence::{delimited, preceded, separated_pair, terminated, tuple},
-    Finish, IResult,
+    sequence::{delimited, preceded, separated_pair, terminated},
+    Finish, IResult, Parser,
 };
 
 impl AoC for Day {
@@ -37,23 +37,29 @@ pub struct Day {
 
 impl Day {
     fn part_a(&self) -> usize {
-        self.machines.par_iter().flat_map(|m| {
-            let solution = m.solve()?;
-            if solution.x > MAX_BUTTON_PRESSES || solution.y > MAX_BUTTON_PRESSES {
-                None
-            } else {
-                Some(cost(solution))
-            }
-        }).sum()
+        self.machines
+            .par_iter()
+            .flat_map(|m| {
+                let solution = m.solve()?;
+                if solution.x > MAX_BUTTON_PRESSES || solution.y > MAX_BUTTON_PRESSES {
+                    None
+                } else {
+                    Some(cost(solution))
+                }
+            })
+            .sum()
     }
 
     fn part_b(&self) -> usize {
-        self.machines.par_iter().flat_map(|m| {
-            let mut lorge = m.clone();
-            lorge.prize += 10000000000000;
-            let solution = lorge.solve()?;
-            Some(cost(solution))
-        }).sum()
+        self.machines
+            .par_iter()
+            .flat_map(|m| {
+                let mut lorge = m.clone();
+                lorge.prize += 10000000000000;
+                let solution = lorge.solve()?;
+                Some(cost(solution))
+            })
+            .sum()
     }
 }
 
@@ -81,14 +87,15 @@ fn parse_day(input: &str) -> IResult<&str, Day> {
     map_res(
         terminated(separated_list1(count(newline, 2), parse_machine), newline),
         |machines| -> anyhow::Result<Day> { Ok(Day { machines }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 fn cost(solution: TableIdx) -> usize {
     solution.x * 3 + solution.y
 }
 
-const MAX_BUTTON_PRESSES : usize = 100;
+const MAX_BUTTON_PRESSES: usize = 100;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 struct Machine {
@@ -99,11 +106,16 @@ struct Machine {
 
 impl Machine {
     fn solve(&self) -> Option<TableIdx> {
-        let a: Array2<f64> = array![[self.a.x as f64, self.b.x as f64] , [self.a.y as f64, self.b.y as f64]];
+        let a: Array2<f64> = array![
+            [self.a.x as f64, self.b.x as f64],
+            [self.a.y as f64, self.b.y as f64]
+        ];
         let b: Array1<f64> = array![self.prize.x as f64, self.prize.y as f64];
         let x: Array1<usize> = a.solve_into(b).ok()?.map(|x| x.round() as usize);
         let solution = TableIdx::new(x[0], x[1]);
-        if solution.x * self.a.x + solution.y * self.b.x != self.prize.x || solution.x * self.a.y + solution.y * self.b.y != self.prize.y {
+        if solution.x * self.a.x + solution.y * self.b.x != self.prize.x
+            || solution.x * self.a.y + solution.y * self.b.y != self.prize.y
+        {
             return None;
         }
         Some(solution)
@@ -118,7 +130,8 @@ fn parse_button(input: &str) -> IResult<&str, TableIdx> {
             preceded(tag("Y+"), parse_usize),
         ),
         |(x, y)| -> anyhow::Result<TableIdx> { Ok(TableIdx::new(x, y)) },
-    )(input)
+    )
+    .parse(input)
 }
 
 fn parse_prize(input: &str) -> IResult<&str, TableIdx> {
@@ -132,18 +145,20 @@ fn parse_prize(input: &str) -> IResult<&str, TableIdx> {
             ),
         ),
         |(x, y)| -> anyhow::Result<TableIdx> { Ok(TableIdx::new(x, y)) },
-    )(input)
+    )
+    .parse(input)
 }
 
 fn parse_machine(input: &str) -> IResult<&str, Machine> {
     map_res(
-        tuple((
+        (
             delimited(tag("Button A: "), parse_button, newline),
             delimited(tag("Button B: "), parse_button, newline),
             parse_prize,
-        )),
+        ),
         |(a, b, prize)| -> anyhow::Result<Machine> { Ok(Machine { a, b, prize }) },
-    )(input)
+    )
+    .parse(input)
 }
 
 #[cfg(test)]

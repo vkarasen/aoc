@@ -11,7 +11,7 @@ mod prelude {
         character::complete::digit1,
         combinator::{map_res, opt, recognize},
         sequence::preceded,
-        IResult,
+        IResult, Parser,
     };
 
     pub struct AoCResult {
@@ -24,11 +24,11 @@ mod prelude {
     }
 
     pub fn parse_usize(input: &str) -> IResult<&str, usize> {
-        map_res(digit1, str::parse)(input)
+        map_res(digit1, str::parse).parse(input)
     }
 
     pub fn parse_isize(input: &str) -> IResult<&str, isize> {
-        map_res(recognize(preceded(opt(tag("-")), digit1)), str::parse)(input)
+        map_res(recognize(preceded(opt(tag("-")), digit1)), str::parse).parse(input)
     }
 }
 
@@ -43,6 +43,7 @@ mod day14;
 mod day15;
 mod day16;
 mod day2;
+mod day24;
 mod day3;
 mod day4;
 mod day5;
@@ -50,7 +51,6 @@ mod day6;
 mod day7;
 mod day8;
 mod day9;
-mod day24;
 mod graph;
 mod table;
 
