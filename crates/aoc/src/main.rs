@@ -2,9 +2,10 @@
 //!
 //! This file is only the entry point: [`cli`] owns the command line, the
 //! `commands` modules own the subcommand flows, and the helpers they share live
-//! in [`input`], [`resolve`], [`session`] and [`tui`]. Every failure is reported
+//! in [`answers`], [`input`], [`resolve`], [`session`] and [`tui`]. Every failure is reported
 //! as a [`miette`] diagnostic, so errors render the same way everywhere.
 
+mod answers;
 mod cli;
 mod commands;
 mod input;

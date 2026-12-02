@@ -1,12 +1,12 @@
 //! `aoc submit` and the `aoc run --submit` machinery: send answers, report them.
 
-use aoc_solutions::prelude::Answer;
 use aoc_solutions::registry::DayEntry;
 
 use aoc_web::{Client, Submissions, SubmitOutcome};
 
 use miette::{IntoDiagnostic, Result};
 
+use crate::answers::{compute, part_line, PartAnswer};
 use crate::cli::{Part, SubmitArgs};
 use crate::resolve::{resolve_released_target, today};
 use crate::session::{session, web_error};
@@ -26,16 +26,19 @@ pub(crate) fn submit(args: &SubmitArgs) -> Result<()> {
         .submit(year, day, args.part.level(), &args.answer)
         .map_err(|err| web_error(err, year, day))?;
 
-    exit_with(report_submit_outcome(&outcome))
+    exit_with(report_outcome(args.part, &args.answer, &outcome))
 }
 
 /// `aoc run --submit`: compute the answers and submit them in order.
 ///
 /// With no `--part` both parts are attempted, part b only after part a reached a
 /// solved state (`Correct` or `AlreadySolved`); a failure stops the run
-/// non-zero without touching part b. The local submissions store is the guard:
+/// non-zero without submitting part b. The local submissions store is the guard:
 /// a part it already records as solved for this input is reported and skipped,
 /// so a correct answer is never sent twice.
+///
+/// Both parts are computed up front, concurrently ([`compute`]); only the
+/// submitting and reporting are sequential.
 pub(crate) fn submit_parts(
     entry: &DayEntry,
     year: u16,
@@ -48,59 +51,43 @@ pub(crate) fn submit_parts(
     // Resolved before anything is computed so a missing session fails cleanly.
     let client = Client::new(session()?.clone());
 
-    for &part in parts {
+    for (part, computed) in compute(entry, parts, input) {
         let letter = part.letter();
+        let result = match computed {
+            PartAnswer::Computed(result) => result,
+            PartAnswer::NotImplemented => {
+                return Err(miette::Report::msg(format!(
+                    "part {letter} is not implemented yet for {year} day {day}"
+                )));
+            }
+        };
+        let answer = result.into_diagnostic()?;
+
         if submissions.is_solved(fingerprint, year, day, letter) {
-            println!("✓ already solved: part {letter} of {year} day {day}");
+            println!("{}  ✓ already solved", part_line(part, answer));
             continue;
         }
 
-        let answer = part_answer(entry, year, day, part, input)?;
         let outcome = client
             .submit(year, day, part.level(), &answer.to_string())
             .map_err(|err| web_error(err, year, day))?;
 
         match outcome {
-            SubmitOutcome::Correct => {
-                submissions
-                    .mark_solved(fingerprint, year, day, letter, answer)
-                    .into_diagnostic()?;
-                println!("✓ correct!");
-            }
-            SubmitOutcome::AlreadySolved => {
+            SubmitOutcome::Correct | SubmitOutcome::AlreadySolved => {
                 // Record what we computed: the part counts as solved regardless.
                 submissions
                     .mark_solved(fingerprint, year, day, letter, answer)
                     .into_diagnostic()?;
-                println!("✓ already solved");
+                println!("{}", outcome_line(part, &answer.to_string(), &outcome).1);
             }
             rejected => {
                 // Stop here: part b must not be attempted after a failure.
-                return exit_with(report_submit_outcome(&rejected));
+                return exit_with(report_outcome(part, &answer.to_string(), &rejected));
             }
         }
     }
 
     Ok(())
-}
-
-/// The answer for one part, computed exactly the way `run` prints it.
-pub(crate) fn part_answer(
-    entry: &DayEntry,
-    year: u16,
-    day: u8,
-    part: Part,
-    input: &str,
-) -> Result<Answer> {
-    match part {
-        Part::A => Ok((entry.part_a)(input).into_diagnostic()?),
-        Part::B => match (entry.part_b)(input) {
-            Some(answer) => Ok(answer.into_diagnostic()?),
-            None => Err(miette::Report::msg(format!(
-                "part b is not implemented yet for {year} day {day}"
-            ))),
-        },
-    }
 }
 
 /// Turns an exit code into the process result: `0` is success, anything else
@@ -113,19 +100,28 @@ pub(crate) fn exit_with(code: i32) -> Result<()> {
     }
 }
 
-/// Prints a submission outcome and returns the exit code it deserves.
+/// Prints an outcome as `<part> <answer>  <status>` and returns its exit code.
 ///
 /// Everything that is not accepted exits non-zero, so scripts can tell a wrong
 /// answer from a right one.
-fn report_submit_outcome(outcome: &SubmitOutcome) -> i32 {
-    let (accepted, message) = describe_submit(outcome);
+fn report_outcome(part: Part, answer: &str, outcome: &SubmitOutcome) -> i32 {
+    let (accepted, line) = outcome_line(part, answer, outcome);
     if accepted {
-        println!("{message}");
+        println!("{line}");
         0
     } else {
-        eprintln!("{message}");
+        eprintln!("{line}");
         1
     }
+}
+
+/// The single line reporting `outcome` for `part`, and whether it was accepted.
+///
+/// The answer is always part of the line: it is what was submitted, and the
+/// status alone would leave the reader guessing which answer it refers to.
+fn outcome_line(part: Part, answer: &str, outcome: &SubmitOutcome) -> (bool, String) {
+    let (accepted, status) = describe_submit(outcome);
+    (accepted, format!("{}  {status}", part_line(part, answer)))
 }
 
 /// Maps a submission outcome to whether it was accepted and what to print.
@@ -205,5 +201,47 @@ mod tests {
         #[case] message: &str,
     ) {
         assert_eq!(describe_submit(&outcome), (accepted, message.to_owned()));
+    }
+
+    #[rstest]
+    #[case(
+        Part::A,
+        "12345",
+        SubmitOutcome::Correct,
+        true,
+        "part a: 12345  ✓ correct!"
+    )]
+    #[case(
+        Part::B,
+        "67890",
+        SubmitOutcome::AlreadySolved,
+        true,
+        "part b: 67890  ✓ already solved"
+    )]
+    #[case(
+        Part::A,
+        "1",
+        SubmitOutcome::Incorrect { too_high: Some(true) },
+        false,
+        "part a: 1  ✗ answer too high"
+    )]
+    #[case(
+        Part::B,
+        "2",
+        SubmitOutcome::Wait { seconds: 3 },
+        false,
+        "part b: 2  ⏳ too soon — wait 3s before submitting again"
+    )]
+    fn outcome_lines_lead_with_the_labelled_answer(
+        #[case] part: Part,
+        #[case] answer: &str,
+        #[case] outcome: SubmitOutcome,
+        #[case] accepted: bool,
+        #[case] line: &str,
+    ) {
+        assert_eq!(
+            outcome_line(part, answer, &outcome),
+            (accepted, line.to_owned())
+        );
     }
 }

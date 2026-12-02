@@ -6,6 +6,7 @@ use aoc_web::{fingerprint, Submissions};
 
 use miette::{IntoDiagnostic, Result};
 
+use crate::answers::{compute, part_line, PartAnswer};
 use crate::cli::{Part, RunArgs};
 use crate::commands::submit::submit_parts;
 use crate::input::{resolve_input, submit_input};
@@ -34,12 +35,13 @@ pub(crate) fn run(args: &RunArgs) -> Result<()> {
     let fingerprint = fingerprint(&input);
     let mut submissions = Submissions::load();
 
+    // `--part` picks one part; without it both are computed, concurrently.
+    let parts: Vec<Part> = match args.part {
+        Some(part) => vec![part],
+        None => vec![Part::A, Part::B],
+    };
+
     if args.submit {
-        // `--part` picks one part; without it both are attempted, in order.
-        let parts: Vec<Part> = match args.part {
-            Some(part) => vec![part],
-            None => vec![Part::A, Part::B],
-        };
         return submit_parts(
             entry,
             year,
@@ -51,41 +53,28 @@ pub(crate) fn run(args: &RunArgs) -> Result<()> {
         );
     }
 
-    match args.part {
-        Some(Part::A) => {
-            let answer = (entry.part_a)(&input).into_diagnostic()?;
-            println!(
-                "part a: {answer}{}",
-                confirmed(&submissions, &fingerprint, year, day, Part::A)
-            );
-        }
-        Some(Part::B) => {
-            if let Some(answer) = (entry.part_b)(&input) {
-                println!(
-                    "part b: {}{}",
-                    answer.into_diagnostic()?,
-                    confirmed(&submissions, &fingerprint, year, day, Part::B)
-                );
-            } else {
-                eprintln!("part b is not implemented yet for {year} day {day}");
-                std::process::exit(1);
+    // Computed together, reported in request order: part a's line is never held
+    // back by part b's solver.
+    for (part, answer) in compute(entry, &parts, &input) {
+        let result = match answer {
+            PartAnswer::Computed(result) => result,
+            PartAnswer::NotImplemented => {
+                // Asking for part b alone is an error; as the second half of
+                // "both parts" it is only worth a note.
+                if args.part == Some(part) {
+                    eprintln!("part b is not implemented yet for {year} day {day}");
+                    std::process::exit(1);
+                }
+                println!("part {}: not implemented yet", part.letter());
+                continue;
             }
-        }
-        None => {
-            let answer = (entry.part_a)(&input).into_diagnostic()?;
-            println!(
-                "part a: {answer}{}",
-                confirmed(&submissions, &fingerprint, year, day, Part::A)
-            );
-            match (entry.part_b)(&input) {
-                Some(answer) => println!(
-                    "part b: {}{}",
-                    answer.into_diagnostic()?,
-                    confirmed(&submissions, &fingerprint, year, day, Part::B)
-                ),
-                None => println!("part b: not implemented yet"),
-            }
-        }
+        };
+
+        println!(
+            "{}{}",
+            part_line(part, result.into_diagnostic()?),
+            confirmed(&submissions, &fingerprint, year, day, part)
+        );
     }
 
     Ok(())
