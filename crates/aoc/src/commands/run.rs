@@ -35,7 +35,8 @@ pub(crate) fn run(args: &RunArgs) -> Result<()> {
     let fingerprint = fingerprint(&input);
     let mut submissions = Submissions::load();
 
-    // `--part` picks one part; without it both are computed, concurrently.
+    // `--part` picks one part; without it both are requested. The day is solved
+    // once either way — the registry's `solve` computes both parts regardless.
     let parts: Vec<Part> = match args.part {
         Some(part) => vec![part],
         None => vec![Part::A, Part::B],
@@ -53,9 +54,8 @@ pub(crate) fn run(args: &RunArgs) -> Result<()> {
         );
     }
 
-    // Computed together, reported in request order: part a's line is never held
-    // back by part b's solver.
-    for (part, answer) in compute(entry, &parts, &input) {
+    // One `solve` call, reported part by part in request order.
+    for (part, answer) in compute(entry, &parts, &input).into_diagnostic()? {
         let result = match answer {
             PartAnswer::Computed(result) => result,
             PartAnswer::NotImplemented => {

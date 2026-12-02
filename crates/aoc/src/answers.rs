@@ -1,47 +1,52 @@
-//! Computing a day's answers: the requested parts run concurrently and come back
-//! in request order.
+//! Solving a day and laying its answers out per part.
 //!
-//! The registry stores each part as a plain `fn(&str)` pointer, and both work
-//! off the same read-only input, so the parts are independent of each other: a
-//! run can scatter them across two threads and gather the results afterwards.
+//! The registry stores one `solve` pointer per day: it parses the input once and
+//! then computes both parts, in parallel, inside the library (`rayon::join`).
+//! So there is nothing to scatter here — this module makes the single call and
+//! maps the `(part a, part b)` pair onto whichever parts were requested.
 //! Printing and submitting stay sequential, so part b is still only reported
 //! (and only submitted) after part a.
 
 use std::fmt::Display;
-use std::thread;
+use std::io::Cursor;
 
 use aoc_solutions::prelude::{Answer, AocError};
-use aoc_solutions::registry::DayEntry;
+use aoc_solutions::registry::{DayEntry, Solved};
 
 use crate::cli::Part;
 
-/// What computing one requested part produced.
+/// What a requested part resolved to.
 #[derive(Debug)]
 pub(crate) enum PartAnswer {
-    /// The day's solution has no part b at all (`part_b` returned `None`).
+    /// The day has no part b at all (its `part_b` returned `None`).
     NotImplemented,
-    /// The part's solver ran; this is what it returned.
+    /// The solver produced this answer.
     Computed(Result<Answer, AocError>),
 }
 
-/// Computes the requested parts concurrently, returning them in request order.
+/// Solves `entry` once and returns the requested parts' answers in request
+/// order.
 ///
-/// The input is only shared by reference: neither solver can observe or disturb
-/// the other, and no copy of the puzzle input is made.
-#[must_use]
-pub(crate) fn compute(entry: &DayEntry, parts: &[Part], input: &str) -> Vec<(Part, PartAnswer)> {
-    thread::scope(|scope| {
-        // Spawning both before joining either is what makes them concurrent.
-        let handles: Vec<(Part, thread::ScopedJoinHandle<'_, PartAnswer>)> = parts
-            .iter()
-            .map(|&part| (part, scope.spawn(move || solve(entry, part, input))))
-            .collect();
+/// The puzzle input is handed over as a buffered reader over the caller's
+/// string, which is what the registry's `solve` consumes. A failure to parse or
+/// to solve part a surfaces here, before anything is printed.
+///
+/// # Errors
+///
+/// Returns [`AocError`] when the input does not parse as the day's model or when
+/// part a fails.
+pub(crate) fn compute(
+    entry: &DayEntry,
+    parts: &[Part],
+    input: &str,
+) -> Result<Vec<(Part, PartAnswer)>, AocError> {
+    let mut reader = Cursor::new(input.as_bytes());
+    let (a, b): Solved = (entry.solve)(&mut reader)?;
 
-        handles
-            .into_iter()
-            .map(|(part, handle)| (part, join(handle)))
-            .collect()
-    })
+    Ok(parts
+        .iter()
+        .map(|&part| (part, part_answer(part, a, b)))
+        .collect())
 }
 
 /// The leading segment of a part's output line, e.g. `part a: 12345`.
@@ -50,59 +55,51 @@ pub(crate) fn part_line(part: Part, answer: impl Display) -> String {
     format!("part {}: {answer}", part.letter())
 }
 
-/// One part's solver, with "this day has no part b" folded into the result.
-fn solve(entry: &DayEntry, part: Part, input: &str) -> PartAnswer {
+/// One requested part's answer, with "this day has no part b" kept distinct
+/// from "part b ran and failed".
+fn part_answer(part: Part, a: Answer, b: Option<Answer>) -> PartAnswer {
     match part {
-        Part::A => PartAnswer::Computed((entry.part_a)(input)),
-        Part::B => (entry.part_b)(input).map_or(PartAnswer::NotImplemented, PartAnswer::Computed),
-    }
-}
-
-/// Unwraps a solver thread, resuming its panic on the calling thread.
-///
-/// A panicking solver must fail the run loudly and with its own message, which
-/// is what a direct call would have done; swallowing it into a "thread panicked"
-/// answer would hide the real cause.
-fn join(handle: thread::ScopedJoinHandle<'_, PartAnswer>) -> PartAnswer {
-    match handle.join() {
-        Ok(answer) => answer,
-        Err(panic) => std::panic::resume_unwind(panic),
+        // `solve` only returns once part a succeeded, so it is always `Ok`.
+        Part::A => PartAnswer::Computed(Ok(a)),
+        Part::B => b.map_or(PartAnswer::NotImplemented, |answer| {
+            PartAnswer::Computed(Ok(answer))
+        }),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::BufRead;
 
-    // The stubs below keep the registry's signatures, which are wider than what
+    // The stubs below keep the registry's signature, which is wider than what
     // these fixed answers need; `unnecessary_wraps` would rather they were not.
     #[allow(clippy::unnecessary_wraps)]
-    fn part_a(_input: &str) -> Result<Answer, AocError> {
-        Ok(11)
+    fn solve_both(_input: &mut dyn BufRead) -> Result<Solved, AocError> {
+        Ok((11, Some(22)))
     }
 
     #[allow(clippy::unnecessary_wraps)]
-    fn part_b(_input: &str) -> Option<Result<Answer, AocError>> {
-        Some(Ok(22))
+    fn solve_part_a_only(_input: &mut dyn BufRead) -> Result<Solved, AocError> {
+        Ok((11, None))
     }
 
-    #[allow(clippy::unnecessary_wraps)]
-    fn part_b_missing(_input: &str) -> Option<Result<Answer, AocError>> {
-        None
+    fn solve_failing(_input: &mut dyn BufRead) -> Result<Solved, AocError> {
+        Err(AocError::Parse("bad input".to_owned()))
     }
 
-    fn entry(part_b: fn(&str) -> Option<Result<Answer, AocError>>) -> DayEntry {
+    fn entry(solve: aoc_solutions::registry::SolveFn) -> DayEntry {
         DayEntry {
             year: 2025,
             day: 1,
-            part_a,
-            part_b,
+            solve,
         }
     }
 
     #[test]
     fn requested_parts_come_back_in_request_order() {
-        let answers = compute(&entry(part_b), &[Part::A, Part::B], "ignored");
+        let answers =
+            compute(&entry(solve_both), &[Part::A, Part::B], "ignored").expect("the stub solves");
         assert_eq!(answers.len(), 2);
         assert_eq!(answers[0].0, Part::A);
         assert!(matches!(&answers[0].1, PartAnswer::Computed(Ok(11))));
@@ -111,8 +108,8 @@ mod tests {
     }
 
     #[test]
-    fn a_single_requested_part_is_the_only_one_computed() {
-        let answers = compute(&entry(part_b), &[Part::B], "ignored");
+    fn a_single_requested_part_is_the_only_one_returned() {
+        let answers = compute(&entry(solve_both), &[Part::B], "ignored").expect("the stub solves");
         assert_eq!(answers.len(), 1);
         assert_eq!(answers[0].0, Part::B);
         assert!(matches!(&answers[0].1, PartAnswer::Computed(Ok(22))));
@@ -120,9 +117,17 @@ mod tests {
 
     #[test]
     fn a_missing_part_b_is_reported_not_failed() {
-        let answers = compute(&entry(part_b_missing), &[Part::A, Part::B], "ignored");
+        let answers = compute(&entry(solve_part_a_only), &[Part::A, Part::B], "ignored")
+            .expect("the stub solves");
         assert!(matches!(&answers[0].1, PartAnswer::Computed(Ok(11))));
         assert!(matches!(&answers[1].1, PartAnswer::NotImplemented));
+    }
+
+    #[test]
+    fn a_solve_failure_is_returned_not_swallowed() {
+        let err = compute(&entry(solve_failing), &[Part::A], "ignored")
+            .expect_err("the stub fails to parse");
+        assert!(err.to_string().contains("bad input"), "got {err}");
     }
 
     #[test]

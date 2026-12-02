@@ -10,8 +10,6 @@ use ndarray::Ix2;
 
 use itertools::Itertools;
 
-use std::str::FromStr;
-
 use std::collections::HashSet;
 
 impl Solution for Day {
@@ -85,10 +83,13 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         let table = parse_char_table(s)?;
 
         let ((row, col), _) = table
@@ -208,7 +209,7 @@ mod tests {
 
     #[rstest]
     fn parse_example_a(example: &'static str, example_parsed: Day) {
-        let result: Day = example.parse().unwrap();
+        let result: Day = Day::parse(reader(example)).unwrap();
         assert_eq!(result, example_parsed);
     }
 

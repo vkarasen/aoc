@@ -37,8 +37,8 @@ pub(crate) fn submit(args: &SubmitArgs) -> Result<()> {
 /// a part it already records as solved for this input is reported and skipped,
 /// so a correct answer is never sent twice.
 ///
-/// Both parts are computed up front, concurrently ([`compute`]); only the
-/// submitting and reporting are sequential.
+/// The day is solved once up front ([`compute`]); only the submitting and
+/// reporting are sequential.
 pub(crate) fn submit_parts(
     entry: &DayEntry,
     year: u16,
@@ -51,7 +51,7 @@ pub(crate) fn submit_parts(
     // Resolved before anything is computed so a missing session fails cleanly.
     let client = Client::new(session()?.clone());
 
-    for (part, computed) in compute(entry, parts, input) {
+    for (part, computed) in compute(entry, parts, input).into_diagnostic()? {
         let letter = part.letter();
         let result = match computed {
             PartAnswer::Computed(result) => result,

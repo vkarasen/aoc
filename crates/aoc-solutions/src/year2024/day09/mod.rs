@@ -1,8 +1,6 @@
 use crate::prelude::*;
 
 use std::fmt::Write as _;
-use std::str::FromStr;
-
 impl Solution for Day {
     fn part_a(&self) -> Result<Answer, AocError> {
         Ok(self.part_a())
@@ -28,14 +26,20 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         let values = s
             .trim_end()
             .chars()
-            .map(|c| c.to_digit(10).ok_or(AocError::Parse(format!("{c} is not a digit"))))
+            .map(|c| {
+                c.to_digit(10)
+                    .ok_or(AocError::Parse(format!("{c} is not a digit")))
+            })
             .collect::<Result<Vec<u32>, AocError>>()?;
         let fs: FileSystem = values.clone().into();
         fs.info();
@@ -345,7 +349,7 @@ mod tests {
 
     #[rstest]
     fn parse_example_a(example: &'static str, example_parsed: Day) {
-        let result: Day = example.parse().unwrap();
+        let result: Day = Day::parse(reader(example)).unwrap();
         assert_eq!(result, example_parsed);
     }
 

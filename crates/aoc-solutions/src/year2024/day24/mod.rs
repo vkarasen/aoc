@@ -1,7 +1,5 @@
 use crate::prelude::*;
 
-use std::str::FromStr;
-
 use std::collections::HashMap;
 
 use lasso::{Rodeo, RodeoReader, Spur};
@@ -42,7 +40,7 @@ impl Day {
         if let Some(ret) = cache.get(&spur) {
             *ret
         } else {
-            use NodeExpr::{Const, And, Or, Xor};
+            use NodeExpr::{And, Const, Or, Xor};
             let ret = match *self.device.get(&spur).unwrap() {
                 Const(val) => val,
                 And(left, right) => self.calc_state(left, cache) && self.calc_state(right, cache),
@@ -60,7 +58,13 @@ impl Day {
         let binstr: String = self
             .outputs
             .iter()
-            .map(|s| if self.calc_state(*s, &mut cache) { '1' } else { '0' })
+            .map(|s| {
+                if self.calc_state(*s, &mut cache) {
+                    '1'
+                } else {
+                    '0'
+                }
+            })
             .collect();
 
         //dbg!(&binstr);
@@ -69,16 +73,21 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         match parse_day(s).finish() {
             Ok(("", parsed)) => Ok(parsed),
             Ok((rest, parsed)) => Err(AocError::Parse(format!(
                 "Successful parsed {parsed:?}, but input was not fully consumed! ({rest:?})"
             ))),
-            Err(Error { input, code }) => Err(AocError::Parse(format!("input: {input}, code: {code:?}"))),
+            Err(Error { input, code }) => {
+                Err(AocError::Parse(format!("input: {input}, code: {code:?}")))
+            }
         }
     }
 }
@@ -245,7 +254,7 @@ mod tests {
     #[case(small_example(), 4)]
     #[case(example(), 2024)]
     fn test_part_a_small(#[case] test: &'static str, #[case] cmp: usize) {
-        let parsed: Day = test.parse().unwrap();
+        let parsed: Day = Day::parse(reader(test)).unwrap();
         assert_eq!(parsed.part_a(), cmp);
     }
 }

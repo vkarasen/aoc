@@ -123,22 +123,20 @@ fn describe_available(mut pairs: Vec<(u16, u8)>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aoc_solutions::prelude::Answer;
+    use aoc_solutions::prelude::BufRead;
+    use aoc_solutions::registry::Solved;
     use rstest::rstest;
 
-    // The stub stands in for a `DayEntry.part_a` function pointer
-    // (`fn(&str) -> Result<Answer, AocError>`), so the `Result` is dictated by
-    // the type under test, not by anything this function does.
+    // The stub stands in for a `DayEntry.solve` function pointer
+    // (`for<'a> fn(&'a mut dyn BufRead) -> Result<Solved, AocError>`), so the
+    // `Result` is dictated by the type under test, not by anything this function
+    // does.
     #[expect(
         clippy::unnecessary_wraps,
-        reason = "signature must match the `DayEntry::part_a` function pointer type"
+        reason = "signature must match the `DayEntry::solve` function pointer type"
     )]
-    fn part_a_stub(_: &str) -> std::result::Result<Answer, AocError> {
-        Ok(0)
-    }
-
-    fn part_b_stub(_: &str) -> Option<std::result::Result<Answer, AocError>> {
-        None
+    fn solve_stub(_: &mut dyn BufRead) -> std::result::Result<Solved, AocError> {
+        Ok((0, None))
     }
 
     fn registry_of(entries: &[(u16, u8)]) -> Vec<DayEntry> {
@@ -147,8 +145,7 @@ mod tests {
             .map(|&(year, day)| DayEntry {
                 year,
                 day,
-                part_a: part_a_stub,
-                part_b: part_b_stub,
+                solve: solve_stub,
             })
             .collect()
     }

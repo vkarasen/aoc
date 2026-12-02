@@ -3,10 +3,8 @@
 
 use crate::prelude::*;
 
-use std::cmp::Ordering;
-use std::str::FromStr;
-
 use itertools::Itertools;
+use std::cmp::Ordering;
 use winnow::ascii::{dec_uint, line_ending};
 use winnow::combinator::{opt, repeat, terminated};
 use winnow::error::ContextError;
@@ -67,19 +65,25 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         parse_numbers(s).map(Day).map_err(AocError::Parse)
     }
 }
 
 // `Parser::parse` is the whole-input entry point: it checks for end of input.
 fn parse_numbers(input: &str) -> Result<Vec<usize>, String> {
-    repeat(1.., terminated(dec_uint::<_, usize, ContextError>, opt(line_ending)))
-        .parse(input)
-        .map_err(|e| e.to_string())
+    repeat(
+        1..,
+        terminated(dec_uint::<_, usize, ContextError>, opt(line_ending)),
+    )
+    .parse(input)
+    .map_err(|e| e.to_string())
 }
 
 // --- Optional Tier 3: a TUI mode. Uncomment these to give this day a TUI mode.
@@ -98,7 +102,7 @@ fn parse_numbers(input: &str) -> Result<Vec<usize>, String> {
 // }
 //
 // fn visualize(input: &str) -> Result<Box<dyn crate::viz::Visualize>, AocError> {
-//     let day: Day = input.parse()?;
+//     let day: Day = Day::parse(reader(input))?;
 //     let _ = &day; // build the Viz state from the parsed model
 //     Ok(Box::new(Viz { step: 0 }))
 // }
@@ -146,7 +150,7 @@ mod tests {
 
     #[rstest]
     fn parse_example_a(example: &'static str, example_parsed: Day) {
-        let result: Day = example.parse().unwrap();
+        let result: Day = Day::parse(reader(example)).unwrap();
         assert_eq!(result, example_parsed);
         assert_eq!(result.0.len(), 21);
     }

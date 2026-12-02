@@ -1,14 +1,29 @@
+use std::io::BufRead;
+
 use crate::{
     error::AocError,
     prelude::{Answer, Solution},
     viz::Visualize,
 };
 
+/// A solved day: part A's answer, plus part B's when it is implemented.
+pub type Solved = (Answer, Option<Answer>);
+
+/// The signature every registered day is reduced to. A named alias keeps the
+/// table's field legible and keeps `clippy::type_complexity` quiet.
+pub type SolveFn = fn(&mut dyn BufRead) -> Result<Solved, AocError>;
+
+/// One registered day: how to solve it from a raw puzzle input.
+///
+/// The whole day is described by a single function pointer rather than the
+/// separate `part_a`/`part_b` pointers of the `FromStr` era, because parsing is
+/// now part of solving and must happen exactly once. Keeping it a plain function
+/// pointer (not a trait object) is what lets the table stay `const`
+/// constructible for `linkme`.
 pub struct DayEntry {
     pub year: u16,
     pub day: u8,
-    pub part_a: fn(&str) -> Result<Answer, AocError>,
-    pub part_b: fn(&str) -> Option<Result<Answer, AocError>>,
+    pub solve: SolveFn,
 }
 
 #[linkme::distributed_slice]
@@ -28,22 +43,21 @@ pub struct VisualizerEntry {
 #[linkme::distributed_slice]
 pub static VISUALIZERS: [VisualizerEntry];
 
-/// Wraps a [`std::str::FromStr`] implementation as a registered day's `part_a`.
+/// Parses `input` into `D` once, then solves both parts in parallel.
+///
+/// Part B is computed even when part A fails: [`rayon::join`] runs both closures
+/// regardless, so a part-A error is still reported first without leaving a
+/// half-finished thread behind. A part B error only surfaces once part A
+/// succeeded, and `None` (not implemented) survives as `None`.
 ///
 /// # Errors
 ///
-/// Returns [`AocError`] when the input does not parse as `D`, and passes on
-/// whatever `D::part_a` returns.
-pub fn part_a<D: Solution>(input: &str) -> Result<Answer, AocError> {
-    D::from_str(input)?.part_a()
-}
-
-#[must_use]
-pub fn part_b<D: Solution>(input: &str) -> Option<Result<Answer, AocError>> {
-    match D::from_str(input) {
-        Ok(d) => d.part_b(),
-        Err(e) => Some(Err(e)),
-    }
+/// Returns [`AocError`] when the input does not parse as `D`, when reading it
+/// fails, or when either part fails.
+pub fn solve<D: Solution + Sync>(input: &mut dyn BufRead) -> Result<Solved, AocError> {
+    let day = D::parse(input)?;
+    let (a, b) = rayon::join(|| day.part_a(), || day.part_b());
+    Ok((a?, b.transpose()?))
 }
 
 #[macro_export]
@@ -54,8 +68,7 @@ macro_rules! register {
         static _REGISTER: $crate::registry::DayEntry = $crate::registry::DayEntry {
             year: $year,
             day: $day,
-            part_a: $crate::registry::part_a::<$ty>,
-            part_b: $crate::registry::part_b::<$ty>,
+            solve: $crate::registry::solve::<$ty>,
         };
     };
 }

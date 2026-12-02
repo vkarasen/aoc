@@ -1,7 +1,5 @@
 use crate::prelude::*;
 
-use std::str::FromStr;
-
 use aoc_core::table::{from_pattern, into_shape, parse_char_table, shift, CharTable, TableDir};
 
 use aoc_core::graph::{get_node_or_insert, NodeMap};
@@ -141,10 +139,13 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         let table = parse_char_table(s)?;
         let mut graph: PlotGraph = Graph::new_undirected();
         let mut nodemap = NodeMap::new();
@@ -225,22 +226,22 @@ mod tests {
 
     #[fixture]
     fn small_example_parsed(small_example: &'static str) -> Day {
-        small_example.parse().unwrap()
+        Day::parse(reader(small_example)).unwrap()
     }
 
     #[fixture]
     fn xo_example_parsed(xo_example: &'static str) -> Day {
-        xo_example.parse().unwrap()
+        Day::parse(reader(xo_example)).unwrap()
     }
 
     #[fixture]
     fn ex_example_parsed(ex_example: &'static str) -> Day {
-        ex_example.parse().unwrap()
+        Day::parse(reader(ex_example)).unwrap()
     }
 
     #[fixture]
     fn ab_example_parsed(ab_example: &'static str) -> Day {
-        ab_example.parse().unwrap()
+        Day::parse(reader(ab_example)).unwrap()
     }
 
     #[rstest]

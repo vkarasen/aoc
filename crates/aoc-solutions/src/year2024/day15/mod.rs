@@ -1,7 +1,5 @@
 use crate::prelude::*;
 
-use std::str::FromStr;
-
 use bimap::BiMap;
 
 use aoc_core::table::{
@@ -115,13 +113,18 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         let (input, tablestring) = take_until("\n\n")(s)
             .finish()
-            .map_err(|Error { input, code }| AocError::Parse(format!("input: {input}, code: {code:?}")))
+            .map_err(|Error { input, code }| {
+                AocError::Parse(format!("input: {input}, code: {code:?}"))
+            })
             .unwrap();
         let table = parse_char_table(tablestring)?;
         let moves = input
@@ -298,17 +301,17 @@ mod tests {
 
     #[fixture]
     fn example_parsed(example: &'static str) -> Day {
-        example.parse().unwrap()
+        Day::parse(reader(example)).unwrap()
     }
 
     #[fixture]
     fn small_example_parsed(small_example: &'static str) -> Day {
-        small_example.parse().unwrap()
+        Day::parse(reader(small_example)).unwrap()
     }
 
     #[fixture]
     fn tiny_example_parsed(small_example: &'static str) -> Day {
-        small_example.parse().unwrap()
+        Day::parse(reader(small_example)).unwrap()
     }
 
     #[rstest]

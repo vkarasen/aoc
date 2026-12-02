@@ -1,9 +1,7 @@
 use crate::prelude::*;
 
-use std::collections::hash_map::RandomState;
-use std::str::FromStr;
-
 use rayon::prelude::*;
+use std::collections::hash_map::RandomState;
 
 use aoc_core::table::{from_pattern, into_shape, parse_char_table, shift, TableDir, TableIdx};
 
@@ -47,10 +45,13 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         // `to_digit(10)` can only yield 0..=9, so the `u8` conversion is total;
         // building it with `try_from` keeps that guarantee in the type system
         // instead of hiding it behind a truncating cast.
@@ -139,17 +140,17 @@ mod tests {
 
     #[rstest]
     fn test_small_example_a(small_example: &'static str) {
-        assert_eq!(small_example.parse::<Day>().unwrap().part_a(), 1);
+        assert_eq!(Day::parse(reader(small_example)).unwrap().part_a(), 1);
     }
 
     #[rstest]
     fn test_larger_example_a(larger_example: &'static str) {
-        assert_eq!(larger_example.parse::<Day>().unwrap().part_a(), 36);
+        assert_eq!(Day::parse(reader(larger_example)).unwrap().part_a(), 36);
     }
 
     #[rstest]
     fn test_larger_example_b(larger_example: &'static str) {
-        assert_eq!(larger_example.parse::<Day>().unwrap().part_b(), 81);
+        assert_eq!(Day::parse(reader(larger_example)).unwrap().part_b(), 81);
     }
 }
 

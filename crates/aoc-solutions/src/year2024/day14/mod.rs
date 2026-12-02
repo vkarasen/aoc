@@ -1,7 +1,5 @@
 use crate::prelude::*;
 
-use std::str::FromStr;
-
 use aoc_core::table::{into_shape, CharTable, PPCharTable, TableDir, TableIdx};
 
 use crate::viz::Visualize;
@@ -80,16 +78,21 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         match parse_day(s).finish() {
             Ok(("", parsed)) => Ok(parsed),
             Ok((rest, parsed)) => Err(AocError::Parse(format!(
                 "Successful parsed {parsed:?}, but input was not fully consumed! ({rest:?})"
             ))),
-            Err(Error { input, code }) => Err(AocError::Parse(format!("input: {input}, code: {code:?}"))),
+            Err(Error { input, code }) => {
+                Err(AocError::Parse(format!("input: {input}, code: {code:?}")))
+            }
         }
     }
 }
@@ -187,7 +190,7 @@ impl Bathroom {
     }
 
     fn quadrant_idx(&self, pos: &TableIdx) -> Option<usize> {
-        use std::cmp::Ordering::{Less, Greater};
+        use std::cmp::Ordering::{Greater, Less};
 
         let center = self.center();
 
@@ -218,10 +221,7 @@ impl Robot {
         let beeg = self.p.as_::<i64>() + duration as i64 * self.v.as_::<i64>();
         // `rem_euclid` leaves the result in `0..dimension`, so both conversions
         // back to `usize` are checked rather than truncating.
-        self.p = TableIdx::new(
-            wrap_index(beeg.x, width),
-            wrap_index(beeg.y, height),
-        );
+        self.p = TableIdx::new(wrap_index(beeg.x, width), wrap_index(beeg.y, height));
     }
 }
 
@@ -233,7 +233,8 @@ impl Robot {
 /// bathroom map's width or height.
 fn wrap_index(value: i64, dimension: usize) -> usize {
     let dimension = i64::try_from(dimension).expect("map dimensions fit in i64");
-    usize::try_from(value.rem_euclid(dimension)).expect("rem_euclid is non-negative and < dimension")
+    usize::try_from(value.rem_euclid(dimension))
+        .expect("rem_euclid is non-negative and < dimension")
 }
 
 #[derive(Debug, PartialEq, Eq, Copy, Clone, Default)]
@@ -327,7 +328,7 @@ mod tests {
 
     #[rstest]
     fn parse_example_a(example: &'static str, example_parsed: Day) {
-        let result: Day = example.parse().unwrap();
+        let result: Day = Day::parse(reader(example)).unwrap();
         assert_eq!(result, example_parsed);
     }
 
@@ -365,7 +366,7 @@ impl Visualize for Viz {
 }
 
 fn visualize(input: &str) -> Result<Box<dyn Visualize>, AocError> {
-    let day: Day = input.parse()?;
+    let day: Day = Day::parse(reader(input))?;
     Ok(Box::new(Viz {
         bathroom: day.into_bathroom(),
         step: 0,

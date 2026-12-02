@@ -2,8 +2,6 @@ use crate::prelude::*;
 
 use rayon::prelude::*;
 
-use std::str::FromStr;
-
 use aoc_core::table::TableIdx;
 
 use ndarray::prelude::*;
@@ -62,16 +60,21 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
+impl Parse for Day {
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        // Streaming is deferred: slurp the input, then reuse the existing
+        // `&str` parser over the buffer.
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        let s = input.as_str();
         match parse_day(s).finish() {
             Ok(("", parsed)) => Ok(parsed),
             Ok((rest, parsed)) => Err(AocError::Parse(format!(
                 "Successful parsed {parsed:?}, but input was not fully consumed! ({rest:?})"
             ))),
-            Err(Error { input, code }) => Err(AocError::Parse(format!("input: {input}, code: {code:?}"))),
+            Err(Error { input, code }) => {
+                Err(AocError::Parse(format!("input: {input}, code: {code:?}")))
+            }
         }
     }
 }
@@ -228,7 +231,7 @@ mod tests {
 
     #[rstest]
     fn parse_example_a(example: &'static str, example_parsed: Day) {
-        let result: Day = example.parse().unwrap();
+        let result: Day = Day::parse(reader(example)).unwrap();
         assert_eq!(result, example_parsed);
     }
 

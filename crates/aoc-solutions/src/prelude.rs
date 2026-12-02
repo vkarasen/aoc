@@ -4,7 +4,29 @@ pub use aoc_core::parse::{parse_isize, parse_usize};
 
 pub use crate::error::AocError;
 
-pub trait Solution: std::str::FromStr<Err = AocError> {
+// Days and registry entry points are written against the buffered-reader
+// vocabulary, so it is part of the prelude rather than a per-day import.
+pub use std::io::{BufRead, Read};
+
+/// Tier 1: turn the puzzle input into the day's model.
+///
+/// This replaces [`std::str::FromStr`] so the input is handed over as a
+/// [`BufRead`] instead of an already-materialised `&str`. The parse-once rule is
+/// structural: [`Solution`] has `Parse` as a supertrait, so the only way to reach
+/// `part_a`/`part_b` is through a parsed model. Current day implementations
+/// still slurp the reader into a `String` and run their `&str` parser over it;
+/// streaming is a later, per-day concern.
+pub trait Parse: Sized {
+    /// Parses the whole input into the model.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AocError`] when the input does not match the day's grammar or
+    /// cannot be read.
+    fn parse<R: BufRead>(reader: R) -> Result<Self, AocError>;
+}
+
+pub trait Solution: Parse {
     /// Solves part one.
     ///
     /// # Errors
@@ -16,4 +38,11 @@ pub trait Solution: std::str::FromStr<Err = AocError> {
 
     /// Solves part two; `None` means "not implemented yet".
     fn part_b(&self) -> Option<Result<Answer, AocError>>;
+}
+
+/// Wraps a string literal as a [`Parse`] input — the ergonomic form for example
+/// fixtures: `Day::parse(reader(EXAMPLE))`.
+#[must_use]
+pub fn reader(s: &str) -> std::io::Cursor<&[u8]> {
+    std::io::Cursor::new(s.as_bytes())
 }
