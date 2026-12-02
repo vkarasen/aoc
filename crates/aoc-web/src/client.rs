@@ -80,8 +80,9 @@ impl Client {
 
     /// Downloads the puzzle input for `year`/`day` (no caching).
     ///
-    /// The trailing newline AoC appends is stripped, which is what puzzle
-    /// parsers want.
+    /// The body is returned verbatim, exactly as served by AoC — including
+    /// the single trailing newline. Any trailing-newline handling is the
+    /// parser's concern.
     pub fn fetch_input(&self, year: u16, day: u8) -> Result<String, WebError> {
         check_day(day)?;
         let url = format!("{}/{year}/day/{day}/input", self.base_url);
@@ -93,10 +94,7 @@ impl Client {
             .map_err(|err| WebError::Transport(err.to_string()))?;
         let status = response.status().as_u16();
         match status {
-            200 => {
-                let body = read_body(response)?;
-                Ok(trim_trailing_newline(&body).to_owned())
-            }
+            200 => read_body(response),
             400 | 404 => Err(WebError::NotReleased),
             other => Err(WebError::Http { status: other, url }),
         }
@@ -164,10 +162,6 @@ fn read_body(mut response: ureq::http::Response<ureq::Body>) -> Result<String, W
         .body_mut()
         .read_to_string()
         .map_err(|err| WebError::Transport(err.to_string()))
-}
-
-fn trim_trailing_newline(body: &str) -> &str {
-    body.trim_end_matches(['\n', '\r'])
 }
 
 /// User-Agent, overridable via `AOC_USER_AGENT`.
