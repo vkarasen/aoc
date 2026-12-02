@@ -1,13 +1,20 @@
 {...}: {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    pkgs,
+    self',
+    ...
+  }: {
     # `setup_day [--year <year>] <Day>`: scaffold
     # crates/aoc-solutions/src/year<year>/day<NN>/mod.rs from templates/mod.rs (git-added).
+    # The committed module tree (`src/days.rs`, `src/year<NNNN>/mod.rs`) is then
+    # regenerated with `gen-days`, which is what makes the new day reachable from
+    # `lib.rs` (and visible to rust-analyzer).
     # Puzzle inputs are not fetched here: the CLI auto-fetches them into the XDG
     # cache on first use (`aoc fetch`, `aoc run`, `aoc view-input`).
     # Defaults to year 2024; pass `--year 2025 <Day>` for a new season.
     packages.setup-day = pkgs.writeShellApplication {
       name = "setup_day";
-      runtimeInputs = with pkgs; [git];
+      runtimeInputs = with pkgs; [git self'.packages.gen-days];
       text = ''
         usage() {
           echo "Usage: setup_day [--year <year>] <Day>" >&2
@@ -103,6 +110,11 @@
           sed -i "s/YEAR/$year/g; s/DAY/$day/g" "$dayfile"
           git add "$dayfile"
         fi
+
+        # Keep the committed module tree in step with the directory scan.
+        gen-days "$projdir"
+        git add "$projdir/crates/aoc-solutions/src/days.rs"
+        git add "$projdir/crates/aoc-solutions/src/year$year/mod.rs"
       '';
     };
   };

@@ -7,19 +7,18 @@
 
 use crate::prelude::*;
 
-use std::str::FromStr;
-
-// Scaffolding imports for the usual nom parsers. Delete the ones you do not use
-// once `parse_day` is written.
+// Scaffolding imports for the usual winnow parsers. Delete the ones you do not
+// use once `parse_day` is written. `winnow` 1.0 (`year2026/day01` is the worked
+// reference) is the parser of record: `nom` survives only in `aoc-core`'s
+// `parse_usize`/`parse_isize` helpers and the pre-rework 2024 days.
 #[allow(unused_imports)]
-use nom::{
-    character::complete::{digit1, space1, newline},
-    combinator::map_res,
-    error::Error,
-    multi::separated_list1,
-    sequence::{separated_pair, terminated},
-    Finish, IResult,
-};
+use winnow::ascii::{dec_uint, line_ending};
+#[allow(unused_imports)]
+use winnow::combinator::{opt, repeat, terminated};
+#[allow(unused_imports)]
+use winnow::error::ContextError;
+#[allow(unused_imports)]
+use winnow::Parser;
 
 // `Solution` is the registry-facing contract. It does nothing but forward to the
 // inherent methods below, so tests and part B can call those without importing
@@ -51,7 +50,7 @@ pub struct Day {
 //                               never re-parsing the string
 //   (iv)  new-algorithm         only the parsed model is shared; add a second fn
 //   (v)   oracle / search       run part A's routine over a generated candidate space
-//   (vi)  projection            hoist the heavy work into `FromStr`; parts become thin
+//   (vi)  projection            hoist the heavy work into `Parse::parse`; parts become thin
 //                               aggregations over the precomputed model
 //   (vii) flag-knob             one algorithm parameterised by a bool or op-table
 // There is no "re-parse" case: the input string is consumed exactly once, here.
@@ -76,29 +75,29 @@ impl Day {
     }
 }
 
-impl FromStr for Day {
-    type Err = AocError;
-
-    fn from_str(s: &str) -> Result<Day, AocError> {
-        match parse_day(s).finish() {
-            Ok(("", parsed)) => Ok(parsed),
-            Ok((rest, parsed)) => Err(AocError::Parse(format!(
-                "Successful parsed {:?}, but input was not fully consumed! ({:?})",
-                parsed, rest
-            ))),
-            Err(Error { input, code }) => Err(AocError::Parse(format!(
-                "input: {}, code: {:?}",
-                input, code
-            ))),
-        }
+impl Parse for Day {
+    // Tier 1 is the only place the input is read. A streaming day would consume
+    // `reader` line by line; until then, slurp once and reuse the `&str` parser.
+    // `mut reader` is what `read_to_string` needs.
+    fn parse<R: BufRead>(mut reader: R) -> Result<Day, AocError> {
+        let mut input = String::new();
+        reader.read_to_string(&mut input)?;
+        parse_day(input.as_str()).map_err(AocError::Parse)
     }
 }
 
 // Fill this in, returning the parsed `Day`. Do all one-time work (indexing,
-// graph building, projections for case (vi)) here, and leave a trailing
-// `terminated(..., newline)` / `opt` if the real input may end with a newline.
-fn parse_day(_input: &str) -> IResult<&str, Day> {
-    Ok(("", Day {}))
+// graph building, projections for case (vi)) here.
+//
+// `Parser::parse` is the whole-input entry point: it rejects trailing input, so
+// a real day usually wraps its last element in `terminated(..., opt(line_ending))`
+// to tolerate the final newline. The placeholder below reads whitespace-free
+// `usize`s and drops them; replace it with the day's grammar.
+fn parse_day(input: &str) -> Result<Day, String> {
+    repeat(0.., terminated(dec_uint::<_, usize, ContextError>, opt(line_ending)))
+        .parse(input)
+        .map(|_: Vec<usize>| Day {})
+        .map_err(|e| e.to_string())
 }
 
 // --- Optional Tier 3: a TUI mode. Uncomment these to give this day a TUI mode.
@@ -117,7 +116,7 @@ fn parse_day(_input: &str) -> IResult<&str, Day> {
 // }
 //
 // fn visualize(input: &str) -> Result<Box<dyn crate::viz::Visualize>, AocError> {
-//     let day: Day = input.parse()?;
+//     let day = Day::parse(reader(input))?;
 //     let _ = &day; // build the Viz state from the parsed model
 //     Ok(Box::new(Viz { step: 0 }))
 // }
@@ -144,8 +143,8 @@ mod tests {
 
     #[rstest]
     fn parse_example_a(example: &'static str, example_parsed: Day) {
-        let result: Day = example.parse().unwrap();
-        assert_eq!(result, example_parsed)
+        let result = Day::parse(reader(example)).unwrap();
+        assert_eq!(result, example_parsed);
     }
 
     // Uncomment once the parts are implemented:
