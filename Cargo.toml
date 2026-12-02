@@ -1,4 +1,5 @@
 [workspace]
+members = ["crates/aoc-core", "crates/aoc-web", "crates/aoc"]
 resolver = "2"
 
 [workspace.package]
@@ -12,22 +13,28 @@ license = "MIT"
 # means a crate rename is a one-line change instead of a hunt through the Nix
 # files: `pname` and `meta.mainProgram` are both derived from `name`.
 [workspace.metadata.package]
-name = "aoc_24"
+name = "aoc"
 
 # Single source of truth for every dependency version in the workspace.
 [workspace.dependencies]
 anyhow = "1.0.105"
 bimap = "0.6.3"
 clap = { version = "4.6.10", features = ["derive"] }
+crossterm = "0.29.0"
+directories = "6.0.0"
 itertools = "0.15.0"
+linkme = "0.3.38"
 lasso = "0.7.3"
 lazy_static = "1.5.1"
 ndarray = "0.15.6"
 ndarray-linalg = { version = "0.16.0", features = ["netlib-system"] }
 nom = "8.0.0"
 petgraph = "0.8.3"
+ratatui = "0.30.2"
 rayon = "1.12.0"
-strum_macros = "0.28.0"
+thiserror = "2.0.21"
+time = "0.3.55"
+ureq = "3.5.2"
 vek = "0.17.2"
 
 # --- dev-dependencies (shared) ---------------------------------------------
@@ -35,32 +42,3 @@ rstest = "0.29.1"
 
 [workspace.lints.clippy]
 all = "warn"
-
-[package]
-name = "aoc_24"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-description.workspace = true
-license.workspace = true
-
-[dependencies]
-anyhow = { workspace = true }
-bimap = { workspace = true }
-clap = { workspace = true }
-itertools = { workspace = true }
-lasso = { workspace = true }
-lazy_static = { workspace = true }
-ndarray = { workspace = true }
-ndarray-linalg = { workspace = true }
-nom = { workspace = true }
-petgraph = { workspace = true }
-rayon = { workspace = true }
-strum_macros = { workspace = true }
-vek = { workspace = true }
-
-[dev-dependencies]
-rstest = { workspace = true }
-
-[lints]
-workspace = true

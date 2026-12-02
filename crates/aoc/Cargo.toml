@@ -1,0 +1,34 @@
+[package]
+name = "aoc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+license.workspace = true
+
+[dependencies]
+aoc-core = { path = "../aoc-core", version = "0.1.0" }
+aoc-web = { path = "../aoc-web", version = "0.1.0" }
+anyhow = { workspace = true }
+bimap = { workspace = true }
+clap = { workspace = true }
+crossterm = { workspace = true }
+itertools = { workspace = true }
+lasso = { workspace = true }
+lazy_static = { workspace = true }
+linkme = { workspace = true }
+ndarray = { workspace = true }
+ndarray-linalg = { workspace = true }
+nom = { workspace = true }
+petgraph = { workspace = true }
+ratatui = { workspace = true }
+rayon = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true, features = ["local-offset"] }
+vek = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+
+[lints]
+workspace = true

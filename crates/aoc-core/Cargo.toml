@@ -1,0 +1,21 @@
+[package]
+name = "aoc-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror = { workspace = true }
+bimap = { workspace = true }
+ndarray = { workspace = true }
+nom = { workspace = true }
+petgraph = { workspace = true }
+vek = { workspace = true }
+
+[dev-dependencies]
+rstest = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,11 +1,13 @@
 {...}: {
   perSystem = {pkgs, ...}: {
-    # `setup_day [--year <year>] <Day>`: scaffold src/day<N>/mod.rs from
-    # templates/mod.rs (git-added) and fetch that day's puzzle input via aoc-cli.
+    # `setup_day [--year <year>] <Day>`: scaffold
+    # crates/aoc/src/year<year>/day<NN>/mod.rs from templates/mod.rs (git-added).
+    # Puzzle inputs are not fetched here: the CLI auto-fetches them into the XDG
+    # cache on first use (`aoc fetch`, `aoc run`, `aoc view-input`).
     # Defaults to year 2024; pass `--year 2025 <Day>` for a new season.
     packages.setup-day = pkgs.writeShellApplication {
       name = "setup_day";
-      runtimeInputs = with pkgs; [aoc-cli git];
+      runtimeInputs = with pkgs; [git];
       text = ''
         usage() {
           echo "Usage: setup_day [--year <year>] <Day>" >&2
@@ -90,7 +92,7 @@
         echo "setting up day $day (year $year)"
 
         projdir=$(git rev-parse --show-toplevel)
-        daydir="$projdir/src/day$day"
+        daydir="$projdir/crates/aoc/src/year$year/day$(printf %02d "$day")"
         mkdir -p "$daydir"
         dayfile="$daydir/mod.rs"
         if [ -f "$dayfile" ]; then
@@ -98,11 +100,9 @@
         else
           echo "Creating file $dayfile"
           cp templates/mod.rs "$dayfile"
+          sed -i "s/YEAR/$year/g; s/DAY/$day/g" "$dayfile"
           git add "$dayfile"
         fi
-        mkdir -p "$projdir/input"
-        inputfile="$projdir/input/day$day.txt"
-        aoc download --year "$year" --day "$day" --input-only --input-file "$inputfile"
       '';
     };
   };
