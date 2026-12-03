@@ -15,6 +15,26 @@ pub type TableDir = Vec2<isize>;
 /// Returns [`crate::CoreError::Parse`] when the lines are not all the same
 /// length, so the character count does not match the `(height, width)` shape.
 pub fn parse_char_table(input: &str) -> Result<CharTable, crate::CoreError> {
+    parse_table::<char>(input)
+}
+
+/// Parses a rectangular block of text into a table of `T`, one cell per char.
+///
+/// The width is taken from the first non-empty line; every line must then have
+/// the same number of characters. Convert each character with [`TryFrom`] to
+/// keep the cell type as small as the puzzle allows.
+///
+/// # Errors
+///
+/// Returns [`crate::CoreError::Parse`] when a character cannot be converted (the
+/// message names the character and its `(row, column)` position), or when the
+/// lines are not all the same length, so the character count does not match the
+/// `(height, width)` shape.
+pub fn parse_table<T>(input: &str) -> Result<Array2<T>, crate::CoreError>
+where
+    T: TryFrom<char>,
+    T::Error: std::fmt::Display,
+{
     let mut height = 0;
     let mut width = 0;
     let mut arr = Vec::new();
@@ -26,7 +46,17 @@ pub fn parse_char_table(input: &str) -> Result<CharTable, crate::CoreError> {
         }
         arr.extend(line.chars());
     }
-    let table = CharTable::from_shape_vec((height, width), arr)
+    let cells = arr
+        .into_iter()
+        .enumerate()
+        .map(|(i, c)| {
+            T::try_from(c).map_err(|e| {
+                let (row, col) = (i / width.max(1), i % width.max(1));
+                crate::CoreError::Parse(format!("unexpected {c:?} at ({row}, {col}): {e}"))
+            })
+        })
+        .collect::<Result<Vec<T>, crate::CoreError>>()?;
+    let table = Array2::from_shape_vec((height, width), cells)
         .map_err(|e| crate::CoreError::Parse(e.to_string()))?;
     Ok(table)
 }
@@ -53,6 +83,20 @@ pub fn from_pattern(p: (usize, usize)) -> TableIdx {
 #[must_use]
 pub fn shift(idx: TableIdx, step: TableDir) -> TableIdx {
     (idx.as_::<isize>() + step).as_()
+}
+
+/// Steps `scale` cells from `origin` along `dir`, keeping it on the non-negative
+/// quadrant.
+///
+/// Returns `None` when the result would be negative; a position past the far
+/// edge is still `Some`, so the caller's `table.get` is what rejects it.
+#[must_use]
+pub fn offset(origin: TableIdx, dir: TableDir, scale: isize) -> Option<TableIdx> {
+    let pos = origin.as_::<isize>() + dir * scale;
+    if pos.x < 0 || pos.y < 0 {
+        return None;
+    }
+    Some(pos.as_::<usize>())
 }
 
 #[derive(Debug)]
