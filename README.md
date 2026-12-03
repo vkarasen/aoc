@@ -19,11 +19,12 @@ registry and CLI pick it up automatically.
 
 ## Getting started
 
-**What Advent of Code is.** A yearly puzzle event every December: 25 days, two
-parts each, one day unlocked at midnight EST (05:00 UTC) until 25 December.
-Everyone gets the same *shape* of puzzle but a **unique input per account**, so
-answers differ from person to person; you progress by submitting answer strings
-on the website, and the site tells you only *right* / *too high* / *too low*.
+**What Advent of Code is.** A daily programming puzzle released through
+December — see [adventofcode.com](https://adventofcode.com/) for the story and
+the full rules. What matters for this repo: every puzzle has **two parts**, and
+every account gets a **unique input**, so answers differ from person to person;
+you progress by submitting answers on the website, which replies only
+*correct* / *too high* / *too low*.
 
 **nix is the entryway.** `nix develop` gives you the pinned Rust toolchain, the
 `aoc` binary (after one debug build) and the check tooling (`nix flake check`,
