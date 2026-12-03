@@ -71,17 +71,15 @@
         }
         trap cleanup EXIT
 
-        # The base is a throwaway commit whose tree is the *index* (i.e. the
-        # staged state), parented on `main`. Using the index rather than `main`
-        # itself means the skeleton reflects the work in progress without
-        # requiring it to be committed first — and `main` is never moved.
+        # The base is `main` itself: regenerate always starts from the committed
+        # integration branch, never from the caller's index or dirty tree. The
+        # skeleton commit lands on a detached worktree and is pushed onto
+        # `barebones` only, so `main` is never moved.
         main_sha=$(g -C "$root" rev-parse --verify 'main^{commit}')
-        index_tree=$(g -C "$root" write-tree)
-        base=$(g -C "$root" commit-tree "$index_tree" -p "$main_sha" -m "gen-barebones base: index snapshot of $index_tree (main $main_sha)")
 
         tmp=$(mktemp -d "''${TMPDIR:-/tmp}/aoc-barebones.XXXXXX")
         rmdir "$tmp"
-        g -C "$root" worktree add --detach "$tmp" "$base"
+        g -C "$root" worktree add --detach "$tmp" "$main_sha"
 
         src="$tmp/crates/aoc-solutions/src"
 
