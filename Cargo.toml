@@ -1,5 +1,11 @@
 [workspace]
-members = ["crates/aoc-core", "crates/aoc-web", "crates/aoc-solutions", "crates/aoc"]
+members = [
+  "crates/aoc-core",
+  "crates/aoc-framework",
+  "crates/aoc-web",
+  "crates/aoc-solutions",
+  "crates/aoc",
+]
 resolver = "2"
 
 [workspace.package]

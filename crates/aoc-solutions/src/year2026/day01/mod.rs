@@ -1,7 +1,7 @@
 //! Day 1 — parse the input **once** into `Day` (the model), then solve from
 //! that model. Parsing never repeats: not for part B, not in tests.
 
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use itertools::Itertools;
 use std::cmp::Ordering;
@@ -92,7 +92,7 @@ fn parse_numbers(input: &str) -> Result<Vec<usize>, String> {
 //     step: usize,
 // }
 //
-// impl crate::viz::Visualize for Viz {
+// impl aoc_framework::viz::Visualize for Viz {
 //     fn draw(&self, _frame: &mut ratatui::Frame<'_>) {}
 //
 //     fn advance(&mut self) -> bool {
@@ -101,13 +101,13 @@ fn parse_numbers(input: &str) -> Result<Vec<usize>, String> {
 //     }
 // }
 //
-// fn visualize(input: &str) -> Result<Box<dyn crate::viz::Visualize>, AocError> {
+// fn visualize(input: &str) -> Result<Box<dyn aoc_framework::viz::Visualize>, AocError> {
 //     let day: Day = Day::parse(reader(input))?;
 //     let _ = &day; // build the Viz state from the parsed model
 //     Ok(Box::new(Viz { step: 0 }))
 // }
 //
-// crate::register_visualize!(2026, 1, visualize);
+// aoc_framework::register_visualize!(2026, 1, visualize);
 
 #[cfg(test)]
 mod tests {
@@ -166,4 +166,4 @@ mod tests {
     }
 }
 
-crate::register!(2026, 1, Day);
+aoc_framework::register!(2026, 1, Day);

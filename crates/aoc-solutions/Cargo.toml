@@ -9,11 +9,17 @@ license.workspace = true
 [lib]
 name = "aoc_solutions"
 
+# Only day modules live here now: the framework contract is `aoc-framework`,
+# and everything below is what a *puzzle* needs (helper types plus the
+# algorithm crates the days reach for).
 [dependencies]
 aoc-core = { path = "../aoc-core", version = "0.1.0" }
+aoc-framework = { path = "../aoc-framework", version = "0.1.0" }
 bimap = { workspace = true }
 itertools = { workspace = true }
 lasso = { workspace = true }
+# `linkme` is needed here, not just in the framework: `register!` expands
+# `#[::linkme::distributed_slice(...)]` in the *expanding* crate.
 linkme = { workspace = true }
 ndarray = { workspace = true }
 ndarray-linalg = { workspace = true }
@@ -21,7 +27,6 @@ nom = { workspace = true }
 petgraph = { workspace = true }
 ratatui = { workspace = true }
 rayon = { workspace = true }
-thiserror = { workspace = true }
 vek = { workspace = true }
 winnow = { workspace = true }
 

@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use nom::{
     character::complete::{digit1, newline, space1},
@@ -216,4 +216,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 2, Day);
+aoc_framework::register!(2024, 2, Day);

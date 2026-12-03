@@ -1,6 +1,6 @@
 //! `aoc run`: compute a day's answers, print them, and optionally submit them.
 
-use aoc_solutions::registry;
+use aoc_framework::registry;
 
 use aoc_web::{fingerprint, Submissions};
 

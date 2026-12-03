@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use bimap::BiMap;
 
@@ -126,7 +126,7 @@ impl Parse for Day {
                 AocError::Parse(format!("input: {input}, code: {code:?}"))
             })
             .unwrap();
-        let table = parse_char_table(tablestring)?;
+        let table = parse_char_table(tablestring).map_err(AocError::other)?;
         let moves = input
             .chars()
             .filter_map(|c| {
@@ -329,4 +329,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 15, Day);
+aoc_framework::register!(2024, 15, Day);

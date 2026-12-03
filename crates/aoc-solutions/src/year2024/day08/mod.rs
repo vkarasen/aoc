@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use std::collections::HashMap;
 
@@ -75,7 +75,7 @@ impl Parse for Day {
         let mut input = String::new();
         reader.read_to_string(&mut input)?;
         let s = input.as_str();
-        let table = parse_char_table(s)?;
+        let table = parse_char_table(s).map_err(AocError::other)?;
 
         let mut antennas: HashMap<char, Vec<TableIdx>> = HashMap::new();
 
@@ -188,4 +188,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 8, Day);
+aoc_framework::register!(2024, 8, Day);

@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use aoc_core::table::{
     cast_ray, into_idx, into_shape, parse_char_table, shift, CharTable, TableDir, TableIdx,
@@ -99,7 +99,7 @@ impl Parse for Day {
         let mut input = String::new();
         reader.read_to_string(&mut input)?;
         let s = input.as_str();
-        let table = parse_char_table(s)?;
+        let table = parse_char_table(s).map_err(AocError::other)?;
 
         Ok(Day { table })
     }
@@ -179,4 +179,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 4, Day);
+aoc_framework::register!(2024, 4, Day);

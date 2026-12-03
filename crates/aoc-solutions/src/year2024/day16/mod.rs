@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use aoc_core::table::{parse_char_table, CharTable};
 
@@ -16,7 +16,7 @@ impl Parse for Day {
         let mut input = String::new();
         reader.read_to_string(&mut input)?;
         let s = input.as_str();
-        let table = parse_char_table(s)?;
+        let table = parse_char_table(s).map_err(AocError::other)?;
         Ok(Day { table })
     }
 }

@@ -1,4 +1,6 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
+
+use aoc_core::parse::parse_usize;
 
 use nom::{
     branch::alt,
@@ -191,4 +193,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 3, Day);
+aoc_framework::register!(2024, 3, Day);

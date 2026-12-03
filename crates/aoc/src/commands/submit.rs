@@ -1,7 +1,7 @@
 //! `aoc submit` and the `aoc run --submit` machinery: send answers, report them.
 
-use aoc_solutions::prelude::{Answer, AocError};
-use aoc_solutions::registry::DayEntry;
+use aoc_framework::prelude::{Answer, AocError};
+use aoc_framework::registry::DayEntry;
 
 use aoc_web::{Client, Submissions, SubmitOutcome};
 

@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use std::fmt::Write as _;
 impl Solution for Day {
@@ -388,4 +388,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 9, Day);
+aoc_framework::register!(2024, 9, Day);

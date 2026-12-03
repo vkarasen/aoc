@@ -43,12 +43,14 @@ pub struct VisualizerEntry {
 #[linkme::distributed_slice]
 pub static VISUALIZERS: [VisualizerEntry];
 
-/// Parses `input` into `D` once, then solves both parts in parallel.
+/// Parses `input` into `D` once, then solves both parts on two threads.
 ///
-/// Part B is computed even when part A fails: [`rayon::join`] runs both closures
-/// regardless, so a part-A error is still reported first without leaving a
-/// half-finished thread behind. A part B error only surfaces once part A
-/// succeeded, and `None` (not implemented) survives as `None`.
+/// Part B is computed even when part A fails: the scope's second thread runs
+/// regardless of part A's result, so a part-A error is still reported first
+/// without leaving a half-finished solve behind. A part B error only surfaces
+/// once part A succeeded, and `None` (not implemented) survives as `None`.
+/// Panics are resumed on the calling thread, so a panicking part reads the same
+/// as one that panicked inline.
 ///
 /// # Errors
 ///
@@ -56,7 +58,14 @@ pub static VISUALIZERS: [VisualizerEntry];
 /// fails, or when either part fails.
 pub fn solve<D: Solution + Sync>(input: &mut dyn BufRead) -> Result<Solved, AocError> {
     let day = D::parse(input)?;
-    let (a, b) = rayon::join(|| day.part_a(), || day.part_b());
+    let (a, b) = std::thread::scope(|scope| {
+        let part_b = scope.spawn(|| day.part_b());
+        let a = day.part_a();
+        let b = part_b
+            .join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+        (a, b)
+    });
     Ok((a?, b.transpose()?))
 }
 

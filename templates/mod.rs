@@ -5,7 +5,7 @@
 //! *model* (or reuses part A's routines over it); it never re-reads or re-parses
 //! the input string.
 
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 // Scaffolding imports for the usual winnow parsers. Delete the ones you do not
 // use once `parse_day` is written. `winnow` 1.0 (`year2026/day01` is the worked
@@ -106,7 +106,7 @@ fn parse_day(input: &str) -> Result<Day, String> {
 //     step: usize,
 // }
 //
-// impl crate::viz::Visualize for Viz {
+// impl aoc_framework::viz::Visualize for Viz {
 //     fn draw(&self, _frame: &mut ratatui::Frame<'_>) {}
 //
 //     fn advance(&mut self) -> bool {
@@ -115,13 +115,13 @@ fn parse_day(input: &str) -> Result<Day, String> {
 //     }
 // }
 //
-// fn visualize(input: &str) -> Result<Box<dyn crate::viz::Visualize>, AocError> {
+// fn visualize(input: &str) -> Result<Box<dyn aoc_framework::viz::Visualize>, AocError> {
 //     let day = Day::parse(reader(input))?;
 //     let _ = &day; // build the Viz state from the parsed model
 //     Ok(Box::new(Viz { step: 0 }))
 // }
 //
-// crate::register_visualize!(YEAR, DAY, visualize);
+// aoc_framework::register_visualize!(YEAR, DAY, visualize);
 
 #[cfg(test)]
 mod tests {
@@ -160,4 +160,4 @@ mod tests {
     // }
 }
 
-crate::register!(YEAR, DAY, Day);
+aoc_framework::register!(YEAR, DAY, Day);

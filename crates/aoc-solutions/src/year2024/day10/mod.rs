@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use rayon::prelude::*;
 use std::collections::hash_map::RandomState;
@@ -55,7 +55,7 @@ impl Parse for Day {
         // `to_digit(10)` can only yield 0..=9, so the `u8` conversion is total;
         // building it with `try_from` keeps that guarantee in the type system
         // instead of hiding it behind a truncating cast.
-        let table = (parse_char_table(s)?).map(|c| {
+        let table = (parse_char_table(s).map_err(AocError::other)?).map(|c| {
             u8::try_from(c.to_digit(10).expect("cell is not an ASCII digit"))
                 .expect("a decimal digit always fits in u8")
         });
@@ -154,4 +154,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 10, Day);
+aoc_framework::register!(2024, 10, Day);

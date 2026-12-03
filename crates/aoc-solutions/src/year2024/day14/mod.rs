@@ -1,8 +1,10 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
+
+use aoc_core::parse::{parse_isize, parse_usize};
 
 use aoc_core::table::{into_shape, CharTable, PPCharTable, TableDir, TableIdx};
 
-use crate::viz::Visualize;
+use aoc_framework::viz::Visualize;
 
 use ratatui::{widgets::Paragraph, Frame};
 
@@ -340,7 +342,7 @@ mod tests {
     }
 }
 
-crate::register!(2024, 14, Day);
+aoc_framework::register!(2024, 14, Day);
 
 /// TUI prototype: replay the bathroom grid one second at a time so the
 /// Christmas tree in part B becomes visible instead of having to be found by
@@ -373,4 +375,4 @@ fn visualize(input: &str) -> Result<Box<dyn Visualize>, AocError> {
     }))
 }
 
-crate::register_visualize!(2024, 14, visualize);
+aoc_framework::register_visualize!(2024, 14, visualize);

@@ -1,4 +1,6 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
+
+use aoc_core::parse::parse_usize;
 
 use rayon::prelude::*;
 
@@ -241,4 +243,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 13, Day);
+aoc_framework::register!(2024, 13, Day);

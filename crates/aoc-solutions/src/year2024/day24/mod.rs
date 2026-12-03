@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use std::collections::HashMap;
 
@@ -259,4 +259,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 24, Day);
+aoc_framework::register!(2024, 24, Day);

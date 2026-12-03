@@ -1,12 +1,14 @@
 pub type Answer = usize;
 
-pub use aoc_core::parse::{parse_isize, parse_usize};
-
 pub use crate::error::AocError;
 
 // Days and registry entry points are written against the buffered-reader
 // vocabulary, so it is part of the prelude rather than a per-day import.
 pub use std::io::{BufRead, Read};
+
+// Note: `parse_usize`/`parse_isize` are *not* re-exported here. They live in
+// `aoc_core::parse` and a day that wants them imports them from there — the
+// framework must not depend on `aoc-core`.
 
 /// Tier 1: turn the puzzle input into the day's model.
 ///

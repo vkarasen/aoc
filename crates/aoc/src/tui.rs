@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use aoc_solutions::viz::Visualize;
+use aoc_framework::viz::Visualize;
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use crossterm::terminal::{

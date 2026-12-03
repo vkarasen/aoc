@@ -1,4 +1,6 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
+
+use aoc_core::parse::parse_usize;
 
 use itertools::{sorted, Itertools};
 use std::iter::zip;
@@ -122,4 +124,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 1, Day);
+aoc_framework::register!(2024, 1, Day);

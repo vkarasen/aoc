@@ -1,8 +1,10 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
+
+use aoc_core::parse::parse_usize;
 
 use std::collections::HashMap;
 
-use crate::viz::Visualize;
+use aoc_framework::viz::Visualize;
 
 use ratatui::{widgets::Paragraph, Frame};
 
@@ -148,7 +150,7 @@ mod tests {
     }
 }
 
-crate::register!(2024, 11, Day);
+aoc_framework::register!(2024, 11, Day);
 
 /// Minimal TUI prototype: a per-step counter rather than a full stone layout, so
 /// it mainly exercises the `Visualize` trait shape with cheap state.
@@ -196,4 +198,4 @@ fn visualize(input: &str) -> Result<Box<dyn Visualize>, AocError> {
     }))
 }
 
-crate::register_visualize!(2024, 11, visualize);
+aoc_framework::register_visualize!(2024, 11, visualize);

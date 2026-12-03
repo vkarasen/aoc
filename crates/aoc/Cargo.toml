@@ -11,6 +11,9 @@ name = "aoc"
 path = "src/main.rs"
 
 [dependencies]
+aoc-framework = { path = "../aoc-framework", version = "0.1.0" }
+# Not referenced from any `aoc` symbol: this dependency exists only to link the
+# day crates' `#[distributed_slice]` statics into the binary. See `main.rs`.
 aoc-solutions = { path = "../aoc-solutions", version = "0.1.0" }
 aoc-web = { path = "../aoc-web", version = "0.1.0" }
 miette = { workspace = true }

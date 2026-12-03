@@ -15,6 +15,12 @@ mod tui;
 
 use std::process::ExitCode;
 
+// Link anchor, not dead code: `aoc` no longer names any `aoc_solutions` symbol,
+// but the day crates' `#[distributed_slice]` entries only reach the binary if
+// the crate is linked. Without this line `registry::DAYS` is empty at runtime
+// (`no solution registered for …`) even though everything compiles.
+use aoc_solutions as _;
+
 use clap::Parser;
 
 fn main() -> ExitCode {

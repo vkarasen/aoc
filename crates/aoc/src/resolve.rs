@@ -1,7 +1,7 @@
 //! Which (year, day) a command should work on, and the registry entries for it.
 
-use aoc_solutions::error::AocError;
-use aoc_solutions::registry::{self, DayEntry};
+use aoc_framework::error::AocError;
+use aoc_framework::registry::{self, DayEntry};
 
 use miette::Result;
 
@@ -123,8 +123,8 @@ fn describe_available(mut pairs: Vec<(u16, u8)>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aoc_solutions::prelude::BufRead;
-    use aoc_solutions::registry::Solved;
+    use aoc_framework::prelude::BufRead;
+    use aoc_framework::registry::Solved;
     use rstest::rstest;
 
     // The stub stands in for a `DayEntry.solve` function pointer

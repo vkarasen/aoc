@@ -6,7 +6,7 @@
 //! `Red`; each instruction costs the walk to the next waypoint of that colour
 //! (strictly ahead, wrapping the cycle), and the answer is the total walk.
 
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use winnow::ascii::line_ending;
 use winnow::combinator::{opt, repeat, terminated};
@@ -149,7 +149,7 @@ fn parse_day(input: &str) -> Result<Day, String> {
 //     step: usize,
 // }
 //
-// impl crate::viz::Visualize for Viz {
+// impl aoc_framework::viz::Visualize for Viz {
 //     fn draw(&self, _frame: &mut ratatui::Frame<'_>) {}
 //
 //     fn advance(&mut self) -> bool {
@@ -158,13 +158,13 @@ fn parse_day(input: &str) -> Result<Day, String> {
 //     }
 // }
 //
-// fn visualize(input: &str) -> Result<Box<dyn crate::viz::Visualize>, AocError> {
+// fn visualize(input: &str) -> Result<Box<dyn aoc_framework::viz::Visualize>, AocError> {
 //     let day = Day::parse(reader(input))?;
 //     let _ = &day; // build the Viz state from the parsed model
 //     Ok(Box::new(Viz { step: 0 }))
 // }
 //
-// crate::register_visualize!(2026, 2, visualize);
+// aoc_framework::register_visualize!(2026, 2, visualize);
 
 #[cfg(test)]
 mod tests {
@@ -228,4 +228,4 @@ obbvb
     }
 }
 
-crate::register!(2026, 2, Day);
+aoc_framework::register!(2026, 2, Day);

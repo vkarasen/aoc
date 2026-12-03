@@ -10,8 +10,8 @@
 use std::fmt::Display;
 use std::io::Cursor;
 
-use aoc_solutions::prelude::{Answer, AocError};
-use aoc_solutions::registry::{DayEntry, Solved};
+use aoc_framework::prelude::{Answer, AocError};
+use aoc_framework::registry::{DayEntry, Solved};
 
 use crate::cli::Part;
 
@@ -98,7 +98,7 @@ mod tests {
         Err(AocError::Parse("bad input".to_owned()))
     }
 
-    fn entry(solve: aoc_solutions::registry::SolveFn) -> DayEntry {
+    fn entry(solve: aoc_framework::registry::SolveFn) -> DayEntry {
         DayEntry {
             year: 2025,
             day: 1,

@@ -1,4 +1,4 @@
-use crate::prelude::*;
+use aoc_framework::prelude::*;
 
 use rayon::prelude::*;
 
@@ -90,7 +90,7 @@ impl Parse for Day {
         let mut input = String::new();
         reader.read_to_string(&mut input)?;
         let s = input.as_str();
-        let table = parse_char_table(s)?;
+        let table = parse_char_table(s).map_err(AocError::other)?;
 
         let ((row, col), _) = table
             .indexed_iter()
@@ -279,4 +279,4 @@ mod tests {
     }
 }
 
-crate::register!(2024, 6, Day);
+aoc_framework::register!(2024, 6, Day);
