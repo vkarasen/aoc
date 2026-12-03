@@ -15,9 +15,8 @@ impl Solution for Day {
         Ok(self.part_a())
     }
 
-    // Part B is unsolved, so it stays `None` rather than pretending to run.
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
-        None
+        Some(Ok(self.part_b()))
     }
 }
 
@@ -46,14 +45,20 @@ pub struct Day {
     grid: Array2<Cell>,
 }
 
-/// The four corner directions of an axis-aligned square, anchor first, so the
-/// `all` probe bails on ground cells after a single lookup.
-const CORNERS: [TableDir; 4] = [
-    TableDir::new(0, 0), // anchor (top-left)
-    TableDir::new(1, 0), // east
-    TableDir::new(0, 1), // south
-    TableDir::new(1, 1), // south-east
-];
+/// The four corner directions of a square with legs `dx`/`dy`, anchor first, so
+/// the `all` probe bails on ground cells after a single lookup. With `dy == 0`
+/// this is an axis-aligned square of side `dx`; with `dy > 0` the square is
+/// rotated (`dx`/`dy` are the legs of its bounding box).
+fn corner_dirs(dx: usize, dy: usize) -> [TableDir; 4] {
+    let dx = isize::try_from(dx).expect("grid dimension fits in isize");
+    let dy = isize::try_from(dy).expect("grid dimension fits in isize");
+    [
+        TableDir::new(0, 0),             // anchor
+        TableDir::new(dx, dy),           // + side
+        TableDir::new(-dy, dx),          // + rot90(side)
+        TableDir::new(dx - dy, dy + dx), // + side + rot90(side)
+    ]
+}
 
 /// True when the cell `side` steps from `origin` along `dir` is a tree.
 fn is_tree(grid: &Array2<Cell>, origin: TableIdx, dir: TableDir, side: usize) -> bool {
@@ -67,26 +72,43 @@ impl Day {
     // Inherent methods keep tests ergonomic: `example_parsed.part_a()` needs no
     // trait import.
     //
-    // The candidate space is every (cell, side) pair: each cell is a potential
-    // top-left anchor and each legal side length a candidate square. A pair
-    // counts when all four corners — anchor, +s east, +s south, +s south-east —
-    // are trees; the anchor is probed first so a ground cell bails after one
-    // lookup.
-    fn part_a(&self) -> usize {
+    // One flag-knob counter for both parts. The candidate space is every
+    // (cell, dx, dy) triple: each cell is a potential anchor corner, `dx`/`dy`
+    // the legs of the square's bounding box. `rotated == false` pins `dy == 0`,
+    // so only axis-aligned squares are enumerated; `rotated == true` also walks
+    // the rotated squares that stay inside the grid. A triple counts when all
+    // four corners are trees; the anchor is probed first so a ground cell bails
+    // after one lookup.
+    fn count_squares(&self, rotated: bool) -> usize {
         let (height, width) = (self.grid.nrows(), self.grid.ncols());
         (0..height)
             .into_par_iter()
-            .flat_map_iter(|row| (0..width).map(move |col| TableIdx::new(col, row)))
-            .flat_map_iter(|origin| {
-                let max_side = (height - origin.y).min(width - origin.x);
-                (1..max_side).map(move |side| (origin, side))
+            .flat_map_iter(|y| (0..width).map(move |x| TableIdx::new(x, y)))
+            .flat_map_iter(move |origin| {
+                let max_leg = (width - origin.x).min(height - origin.y);
+                (1..max_leg).flat_map(move |dx| {
+                    let max_tilt = if rotated {
+                        (origin.x + 1).min(height - origin.y - dx)
+                    } else {
+                        1
+                    };
+                    (0..max_tilt).map(move |dy| (origin, dx, dy))
+                })
             })
-            .filter(|&(origin, side)| {
-                CORNERS
+            .filter(|&(origin, dx, dy)| {
+                corner_dirs(dx, dy)
                     .iter()
-                    .all(|&dir| is_tree(&self.grid, origin, dir, side))
+                    .all(|&dir| is_tree(&self.grid, origin, dir, 1))
             })
             .count()
+    }
+
+    fn part_a(&self) -> usize {
+        self.count_squares(false)
+    }
+
+    fn part_b(&self) -> usize {
+        self.count_squares(true)
     }
 }
 
@@ -168,9 +190,19 @@ mod tests {
         assert_eq!(day.part_a(), expected);
     }
 
+    // Grid -> number of rotated squares whose four corners are all trees.
     #[rstest]
-    fn test_part_b_not_implemented(example_parsed: Day) {
-        assert!(<Day as Solution>::part_b(&example_parsed).is_none());
+    #[case("#...#\n.....\n.....\n.....\n#...#", 1)]
+    #[case(".#...\n....#\n.....\n#....\n...#.", 1)]
+    #[case("..#..\n.....\n#...#\n.....\n..#..", 1)]
+    #[case("....#..\n.......\n#......\n.......\n......#\n.......\n..#....", 1)]
+    #[case("#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#", 6)]
+    #[case("..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..", 6)]
+    #[case("#.###\n.##.#\n##.##\n.#.#.\n.##.#", 5)]
+    #[case("#######\n#######\n#######\n#######\n#######\n#######\n#######", 196)]
+    fn test_part_b(#[case] raw: &str, #[case] expected: usize) {
+        let day = Day::parse(reader(raw)).unwrap();
+        assert_eq!(day.part_b(), expected);
     }
 }
 
