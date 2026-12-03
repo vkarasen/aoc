@@ -55,6 +55,16 @@ pub(crate) fn part_line(part: Part, answer: impl Display) -> String {
     format!("part {}: {answer}", part.letter())
 }
 
+/// The informational line for a part the day does not implement.
+///
+/// Deliberately identical in `run` and `run --submit`: a day with only part a
+/// written is a normal state, so the note stays informational and only the
+/// parts actually submitted decide the exit code.
+#[must_use]
+pub(crate) fn not_implemented_line(part: Part) -> String {
+    format!("part {}: not implemented yet", part.letter())
+}
+
 /// One requested part's answer, with "this day has no part b" kept distinct
 /// from "part b ran and failed".
 fn part_answer(part: Part, a: Answer, b: Option<Answer>) -> PartAnswer {
@@ -134,5 +144,10 @@ mod tests {
     fn part_lines_are_labelled() {
         assert_eq!(part_line(Part::A, 12345), "part a: 12345");
         assert_eq!(part_line(Part::B, "x"), "part b: x");
+    }
+
+    #[test]
+    fn a_missing_part_reads_as_information_not_an_error() {
+        assert_eq!(not_implemented_line(Part::B), "part b: not implemented yet");
     }
 }

@@ -6,7 +6,7 @@ use aoc_web::{fingerprint, Submissions};
 
 use miette::{IntoDiagnostic, Result};
 
-use crate::answers::{compute, part_line, PartAnswer};
+use crate::answers::{compute, not_implemented_line, part_line, PartAnswer};
 use crate::cli::{Part, RunArgs};
 use crate::commands::submit::submit_parts;
 use crate::input::{resolve_input, submit_input};
@@ -65,7 +65,7 @@ pub(crate) fn run(args: &RunArgs) -> Result<()> {
                     eprintln!("part b is not implemented yet for {year} day {day}");
                     std::process::exit(1);
                 }
-                println!("part {}: not implemented yet", part.letter());
+                println!("{}", not_implemented_line(part));
                 continue;
             }
         };

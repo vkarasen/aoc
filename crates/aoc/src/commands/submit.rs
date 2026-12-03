@@ -1,12 +1,13 @@
 //! `aoc submit` and the `aoc run --submit` machinery: send answers, report them.
 
+use aoc_solutions::prelude::{Answer, AocError};
 use aoc_solutions::registry::DayEntry;
 
 use aoc_web::{Client, Submissions, SubmitOutcome};
 
 use miette::{IntoDiagnostic, Result};
 
-use crate::answers::{compute, part_line, PartAnswer};
+use crate::answers::{compute, not_implemented_line, part_line, PartAnswer};
 use crate::cli::{Part, SubmitArgs};
 use crate::resolve::{resolve_released_target, today};
 use crate::session::{session, web_error};
@@ -37,6 +38,11 @@ pub(crate) fn submit(args: &SubmitArgs) -> Result<()> {
 /// a part it already records as solved for this input is reported and skipped,
 /// so a correct answer is never sent twice.
 ///
+/// A part the day does not implement is **informational**: it is printed and
+/// skipped, and the exit code stays whatever the submitted parts made it —
+/// submitting part a of a day whose part b is still unwritten is the normal
+/// state of a day in progress, not a failure.
+///
 /// The day is solved once up front ([`compute`]); only the submitting and
 /// reporting are sequential.
 pub(crate) fn submit_parts(
@@ -53,15 +59,15 @@ pub(crate) fn submit_parts(
 
     for (part, computed) in compute(entry, parts, input).into_diagnostic()? {
         let letter = part.letter();
-        let result = match computed {
-            PartAnswer::Computed(result) => result,
-            PartAnswer::NotImplemented => {
-                return Err(miette::Report::msg(format!(
-                    "part {letter} is not implemented yet for {year} day {day}"
-                )));
+        let answer = match part_step(computed) {
+            PartStep::Answer(result) => result.into_diagnostic()?,
+            PartStep::NotImplemented => {
+                // Informational, not an error: `run` prints the same line, and a
+                // day with only part a written must still submit cleanly.
+                println!("{}", not_implemented_line(part));
+                continue;
             }
         };
-        let answer = result.into_diagnostic()?;
 
         if submissions.is_solved(fingerprint, year, day, letter) {
             println!("{}  ✓ already solved", part_line(part, answer));
@@ -88,6 +94,26 @@ pub(crate) fn submit_parts(
     }
 
     Ok(())
+}
+
+/// What `--submit` does with one requested part, decided before any network I/O.
+///
+/// `NotImplemented` is a *step*, not an error: the part is skipped with a note
+/// and the run continues, so a day whose part b is still unwritten submits its
+/// part a and exits successfully.
+#[derive(Debug)]
+enum PartStep {
+    /// Submit/report this answer.
+    Answer(Result<Answer, AocError>),
+    /// The day has no answer for this part yet — print a note, keep going.
+    NotImplemented,
+}
+
+fn part_step(computed: PartAnswer) -> PartStep {
+    match computed {
+        PartAnswer::Computed(result) => PartStep::Answer(result),
+        PartAnswer::NotImplemented => PartStep::NotImplemented,
+    }
 }
 
 /// Turns an exit code into the process result: `0` is success, anything else
@@ -156,6 +182,20 @@ fn describe_submit(outcome: &SubmitOutcome) -> (bool, String) {
 mod tests {
     use super::*;
     use rstest::rstest;
+
+    #[test]
+    fn an_unimplemented_part_is_a_skip_not_an_error() {
+        // Part a still submits; part b is skipped with an informational note, so
+        // the exit code comes from part a alone.
+        assert!(matches!(
+            part_step(PartAnswer::NotImplemented),
+            PartStep::NotImplemented
+        ));
+        assert!(matches!(
+            part_step(PartAnswer::Computed(Ok(7))),
+            PartStep::Answer(Ok(7))
+        ));
+    }
 
     #[rstest]
     #[case(SubmitOutcome::Correct, true, "✓ correct!")]
