@@ -130,7 +130,7 @@ as a magic trick. Same rule for a complexity claim that is not immediate.
 Check the repo before recommending anything:
 
 ```sh
-rg -n "pub fn|pub struct|pub trait" crates/aoc-core/src crates/aoc-solutions/src/prelude.rs
+rg -n "pub fn|pub struct|pub trait" crates/aoc-core/src crates/aoc-framework/src crates/aoc-solutions/src/year*/day*
 rg -n "notes.md|Technique" --glob '**/notes.md'
 ```
 
