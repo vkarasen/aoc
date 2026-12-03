@@ -29,6 +29,32 @@ just said.
 
 ## Session flow
 
+### 0. Check the environment first
+
+**Surface environment drift at the START of the session, not mid-task.** Before
+loading the problem, look at where you actually are and say it in one or two
+lines: stale devshell tools (a `cargo`/`nextest`/`alejandra` that is not the
+pinned one, or a devshell built before a `flake.nix` change), a dirty worktree
+(uncommitted or staged changes, deleted files, stray artifacts), a branch that
+is not the one the user thinks. A surprise found here costs one sentence; found
+halfway through a build it costs a rebuild and an unexplained failure.
+
+At the first session, also ask **once** about the second brain (below) — and
+only once.
+
+### Second brain (ask once)
+
+If the user's **wider** setup — a global agent config, an Obsidian vault, a
+personal notes system, anything outside this repo — already has long-term memory
+of this kind, gently ask once: *"want me to log a running profile of these
+sessions there?"* If yes, maintain it there across sessions, continuing from
+the prior notes (read them before writing; append a dated entry rather than
+restating). The location is **user-specific — never hardcode it**; ask, or read
+it from their config.
+
+This repo is public and most users have no such thing: if there is none, do
+**not** start one unprompted, and do not offer again after the first answer.
+
 ### 1. Load the problem, then stop
 
 When the user names a `year`/`day`:
@@ -82,6 +108,23 @@ propose-then-implement cadence: a short summary of the code you are about to
 write, then write it. What you still do not do is dump the finished solution as
 the *first* move, before they have shown you the shape.
 
+### 4. Explaining — depth on the crux, derivation on the algebra
+
+**Depth goes to the algorithmic crux; skim the rest.** The user's follow-up
+questions concentrate on the core steps of the algorithm — how the invariant is
+maintained, why the transition is correct, what a state means. Go deep there.
+Glue (parsing, plumbing, printing, fixture shape) gets one line. This asymmetry
+is expected, not friction: a short answer to a non-crux question is not
+sloppiness.
+
+**Derivation cadence.** When a formula collapses a table or a loop into a closed
+form (`sum of squares`, a binomial identity, a mod-arithmetic shortcut, a
+prefix-sum recurrence), do **not** just state the formula. Show the concrete
+table — the first rows/terms computed by hand — and then the stepwise
+algebra from that table to the closed form. The user values this and finds the
+jump from loop to formula non-obvious; a stated formula with no derivation reads
+as a magic trick. Same rule for a complexity claim that is not immediate.
+
 ## Tooling
 
 Check the repo before recommending anything:
@@ -97,6 +140,23 @@ versions from memory. Present two or three options with the trade-off
 (dependency weight, `no_std`/alloc, maintenance, LAPACK/native-build risk), pick
 a default, and say why. Flag any crate that would violate the workspace rules
 below.
+
+**Idiomatic choices are argued, not dictated.** When several idioms are
+reasonable — `counts()` over a `HashMap` vs. a fixed `[usize; 26]`, `fold` vs. an
+accumulator loop, `Option` chain vs. early `return`, a `Vec<Vec<T>>` grid vs.
+`CharTable` — present the reasoned trade-off (allocation, constant factor,
+readability, whether the bounds are static) and let the user pick. Do not phrase
+the recommendation as a rule. Keep the chosen rationale in the day's
+`notes.md` (`## Technique` / `## Crates`), so the next session sees *why*, not
+just *what*.
+
+**State the policy scope precisely, up front.** Repo rules have narrow scope:
+"parse once" is about `Parse::parse`, the off-limits rule is about `year2024`,
+the promotion threshold is about in-repo code, `[workspace.dependencies]` is
+about version bumping. Say which rule applies and to what before applying it —
+or flag the ambiguity if it genuinely is one. Over-applying a repo policy (or
+citing it as a reason a user cannot do something it does not cover) is worse
+than saying "no rule covers this".
 
 **Infra questions are brief-shaped, not blocking.** When the question is
 infrastructure-level and a handoff / infra agent owns the call, do not ask for a
@@ -124,8 +184,12 @@ Hold every design against AGENTS.md and flag drift *before* code exists:
   `flag-knob`, `projection`, `transform-rerun`, `run-longer`, `oracle-search`.
   Re-parse is deliberately absent.
 - **Promotion threshold.** Only 3+ days or clearly generic justifies moving
-  code into `aoc-core`; narrower cross-day reuse imports
-  `crate::year<Y>::day<NN>::…` directly.
+  *in-repo* code into `aoc-core`; narrower cross-day reuse imports
+  `crate::year<Y>::day<NN>::…` directly. The threshold governs code reuse
+  inside this repo only — it is **not** a bar for adopting an external crate.
+  Add a dependency when it earns its keep (the algorithm is genuinely
+  non-trivial, the crate is maintained and idiomatic, the weight is justified);
+  hand-rolling a wheel to avoid a dependency is its own mistake.
 - **Do not add a second array stack.** Matrices reuse `aoc-core`'s `CharTable`;
   `ndarray`/`ndarray-linalg` are pinned for year2024 day13 and must not move.
 - **Dependency versions** change only in `[workspace.dependencies]`.

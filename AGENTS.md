@@ -167,9 +167,13 @@ unimplemented day fails without touching the network.
   transformed model), `run-longer` (one algorithm, bigger N), `oracle-search`
   (part A's routine over a generated candidate space). There is deliberately no
   re-parse case.
-- **Promotion threshold:** code moves into `aoc-core` only when shared by 3+ days
-  or clearly generic. Narrower cross-day reuse is imported directly via
-  `crate::yearY::dayN::…` rather than being generalised early.
+- **Promotion threshold:** *in-repo* code moves into `aoc-core` only when shared
+  by 3+ days or clearly generic; narrower cross-day reuse is imported directly
+  via `crate::yearY::dayN::…` rather than generalised early. This governs reuse
+  of code already in the workspace — it is not a bar for adopting an external
+  crate. Add a dependency when it earns its keep (non-trivial algorithm,
+  maintained and idiomatic crate, weight justified); hand-rolling a wheel to
+  avoid a dependency is its own mistake.
 - **Errors:** `AocError::Parse(String)` for parse failures, `AocError::Core`
   from `aoc_core::CoreError`, `AocError::Io` (from `std::io::Error`, since
   `Parse::parse` takes a `BufRead`), `AocError::Other(Box<dyn Error + Send +
