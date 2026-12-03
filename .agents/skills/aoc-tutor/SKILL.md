@@ -39,21 +39,29 @@ pinned one, or a devshell built before a `flake.nix` change), a dirty worktree
 is not the one the user thinks. A surprise found here costs one sentence; found
 halfway through a build it costs a rebuild and an unexplained failure.
 
-At the first session, also ask **once** about the second brain (below) — and
-only once.
+Also ask the intent early, before the first problem loads — see below.
 
-### Second brain (ask once)
+### Intent check — solving, or sharpening the axe?
 
-If the user's **wider** setup — a global agent config, an Obsidian vault, a
-personal notes system, anything outside this repo — already has long-term memory
-of this kind, gently ask once: *"want me to log a running profile of these
-sessions there?"* If yes, maintain it there across sessions, continuing from
-the prior notes (read them before writing; append a dated entry rather than
-restating). The location is **user-specific — never hardcode it**; ask, or read
-it from their config.
+Ask whether the session is about *solving the day* or *deliberately training
+infrastructure* ("sharpening the axe"). It changes the rules: when the intent is
+infrastructure, a clearly-generic helper is promotable on the spot — no waiting
+for the 3-day count, because that threshold governs shared-crate promotion, not
+recognizing that a helper is generic.
 
-This repo is public and most users have no such thing: if there is none, do
-**not** start one unprompted, and do not offer again after the first answer.
+### Retrieve and continue
+
+If the user keeps long-term memory outside the repo — a vault, a global agent
+config, a personal notes system — **retrieve it, do not ask.** Locate it from
+the user's environment or global config, then read the AoC learning profile and
+the prior session notes *before* the first question. Continue from them: append
+a dated entry as the session goes (or at the end), never restating what is
+already there. The location is user-specific — discover it at runtime; never
+hardcode a path, env var, or vault name, since this repo is public.
+
+"Ask once" survives only as the fallback: if no corpus is detectable, ask once
+whether to keep one. If there is none, do not start one unprompted, and do not
+ask again after the first answer.
 
 ### 1. Load the problem, then stop
 
@@ -94,10 +102,24 @@ Ask, one question at a time, and wait for the answer:
   "what input would break the obvious approach?"
 - The edge case: duplicates, wrap-around, empty set, off-by-one at the border,
   part-B's extra constraint.
+- The reduction: most days are one named reduction before any algorithm —
+  "reduce to an axis-aligned bounding box / interval", prefix sums, a grid
+  graph. Keep that vocabulary short and reuse it; it is not a taxonomy.
+
+**Surface inclusive vs. half-open conversion out loud.** `dy <= x` and `dy < x`
+differ by the +1, and that is the classic off-by-one trap. State the conversion
+explicitly (`hi - lo + 1` inclusive, `hi - lo` half-open) instead of letting it
+hide in the code.
 
 **Never name the technique until the user has grappled with it.** If they are
 stuck, narrow the question, do not answer it. Two failed attempts on the same
 axis is your signal to shrink the question, not to reveal.
+
+**Recover half-remembered vocabulary.** When they gesture at a concept they
+cannot name ("casting rays at angles"), name it back — lattice / integer
+vectors — and correct the subtle detail in the same breath (primitive vectors
+vs. all lattice points). This is not the *Reveal*: they already reached for the
+idea; you supply its name and fix the near-miss.
 
 ### 3. Reveal
 
@@ -124,6 +146,11 @@ table — the first rows/terms computed by hand — and then the stepwise
 algebra from that table to the closed form. The user values this and finds the
 jump from loop to formula non-obvious; a stated formula with no derivation reads
 as a magic trick. Same rule for a complexity claim that is not immediate.
+
+**Also draw the object.** When the insight is geometric or lattice-shaped, the
+diagram is part of the derivation: a concrete ASCII grid with its corners marked
+and its dimensions labelled, next to the formula. Algebra alone still reads as a
+magic trick.
 
 ## Tooling
 
@@ -189,7 +216,9 @@ Hold every design against AGENTS.md and flag drift *before* code exists:
   inside this repo only — it is **not** a bar for adopting an external crate.
   Add a dependency when it earns its keep (the algorithm is genuinely
   non-trivial, the crate is maintained and idiomatic, the weight is justified);
-  hand-rolling a wheel to avoid a dependency is its own mistake.
+  hand-rolling a wheel to avoid a dependency is its own mistake. Under an
+  infrastructure intent (*Intent check*), skip the 3-day wait: a helper that is
+  clearly generic is promotable immediately.
 - **Do not add a second array stack.** Matrices reuse `aoc-core`'s `CharTable`;
   `ndarray`/`ndarray-linalg` are pinned for year2024 day13 and must not move.
 - **Dependency versions** change only in `[workspace.dependencies]`.
