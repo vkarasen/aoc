@@ -48,6 +48,21 @@ impl Color {
     /// Number of colours in the cycle.
     const COUNT: usize = 6;
 
+    /// Map a program letter to its colour: the six `roygbv` cycle letters,
+    /// `None` for anything else (day 4's `?` unknown cell included).
+    #[must_use]
+    pub const fn from_char(c: char) -> Option<Color> {
+        match c {
+            'r' => Some(Color::Red),
+            'o' => Some(Color::Orange),
+            'y' => Some(Color::Yellow),
+            'g' => Some(Color::Green),
+            'b' => Some(Color::Blue),
+            'v' => Some(Color::Violet),
+            _ => None,
+        }
+    }
+
     /// Position of this colour in the `roygbv` cycle (`Red == 0`).
     const fn index(self) -> usize {
         match self {
@@ -123,18 +138,11 @@ impl Parse for Day {
 /// Returns a message when the input holds anything but `r`/`o`/`y`/`g`/`b`/`v`
 /// letters on a single line, or when it is empty.
 fn parse_day(input: &str) -> Result<Day, String> {
-    // `one_of` only yields the six program letters, so the fallback arm is
-    // genuinely unreachable.
-    let letter =
-        one_of::<_, _, ContextError>(&['r', 'o', 'y', 'g', 'b', 'v']).map(|c: char| match c {
-            'r' => Color::Red,
-            'o' => Color::Orange,
-            'y' => Color::Yellow,
-            'g' => Color::Green,
-            'b' => Color::Blue,
-            'v' => Color::Violet,
-            _ => unreachable!("one_of only yields the six program letters"),
-        });
+    // `Color::from_char` is the single char -> colour mapping; `one_of` only
+    // yields the six program letters, so it always yields `Some` and the
+    // fallback is genuinely unreachable.
+    let letter = one_of::<_, _, ContextError>(&['r', 'o', 'y', 'g', 'b', 'v'])
+        .map(|c: char| Color::from_char(c).expect("one_of only yields the six program letters"));
     // `Parser::parse` is the whole-input entry point: it rejects trailing input,
     // so the trailing newline is consumed explicitly.
     terminated(repeat(1.., letter), opt(line_ending))
