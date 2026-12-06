@@ -6,6 +6,10 @@
 //! every known cell, i.e. no residue class `i % n` holds two different known
 //! colours. Its **minimal period** is the smallest such `n`; part A sums it over
 //! all barcodes.
+//!
+//! Part B (`transform-rerun` reuse shape) rereads the same model as one long
+//! barcode by concatenating every line — the newlines are not cells — and takes
+//! the minimal period of that single concatenated barcode.
 
 use aoc_framework::prelude::*;
 
@@ -25,11 +29,11 @@ impl Solution for Day {
         Ok(self.part_a())
     }
 
-    // Forwarding an `Option` keeps the "not implemented yet" channel intact: the
-    // inherent `part_b` returns `None`, so the CLI prints `part b: not
-    // implemented yet`.
+    // Part B is implemented, so the "not implemented yet" channel is closed the
+    // template's way: `Some(Ok(...))`. Returning `None` here is what the CLI
+    // would print as `part b: not implemented yet`.
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
-        self.part_b().map(Ok)
+        Some(Ok(self.part_b()))
     }
 }
 
@@ -81,18 +85,19 @@ impl Day {
     // trait import.
     //
     // `new-algorithm` reuse shape: part A reduces every barcode to its minimal
-    // period; part B will take a different view of the same parsed model.
+    // period; part B takes a different view of the same parsed model.
     fn part_a(&self) -> usize {
         self.0.iter().map(minimal_period).sum()
     }
 
-    /// Part B is not solved yet; returning `None` is what the registry reports
-    /// as `part b: not implemented yet`.
-    // `&self` is unused until the algorithm exists, but the signature is the one
-    // part B needs, so it stays put.
-    #[allow(clippy::unused_self)]
-    fn part_b(&self) -> Option<usize> {
-        None
+    /// Part B: drop the line breaks and treat the whole sheet as one barcode,
+    /// then report that barcode's minimal period.
+    ///
+    /// `transform-rerun` reuse shape: the model is unchanged, the solver
+    /// (`minimal_period`) is unchanged — only the input it runs over is
+    /// transformed by concatenating every line.
+    fn part_b(&self) -> usize {
+        minimal_period(&self.0.concat())
     }
 }
 
@@ -218,6 +223,32 @@ o??v???y
     fn test_part_a(example_parsed: Day) {
         // 3 + 2 + 5 + 4 + 1 + 1
         assert_eq!(example_parsed.part_a(), 16);
+    }
+
+    #[fixture]
+    fn example_b() -> &'static str {
+        "\
+rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+"
+    }
+
+    #[rstest]
+    fn test_part_b(example_b: &'static str) {
+        let day = Day::parse(reader(example_b)).unwrap();
+        assert_eq!(day.part_b(), 16);
     }
 
     #[rstest]
