@@ -58,9 +58,12 @@ a dated entry as the session goes (or at the end), never restating what is
 already there. The location is user-specific — discover it at runtime; never
 hardcode a path, env var, or vault name, since this repo is public.
 
-"Ask once" survives only as the fallback: if no corpus is detectable, ask once
-whether to keep one. If there is none, do not start one unprompted, and do not
-ask again after the first answer.
+The check is silent. Detect a corpus without asking — environment variables,
+conventional config or vault locations. If one exists, retrieve and use it. If
+none is detectable, do **not** pitch a vault and do not ask "would you like to
+start one" — this skill is not the place for it. Proceed without a profile and,
+at most, note its absence in the session's own working notes, so the user can
+adopt one later if they choose.
 
 ### 1. Load the problem, then stop
 
@@ -89,6 +92,28 @@ diagnosis below — do not sit and wait for a "continue".
 If `setup_day` has not been run yet, say so and run it as part of the work (see
 *Guardrails*); no separate permission round-trip.
 
+### Build the private crux checklist
+
+After internalizing the problem and *before* the first question, write down —
+for yourself, never in chat — the 2–4 things the student must articulate for
+the day to be *understood*, not merely solved. These are the transferable
+ideas, not the mechanics. A reachability day's list might be: (a) the search
+state is the *value*, not the sequence; (b) the visited set collapses a tree
+of sequences into a graph of states; (c) a bound on the state turns "any
+number of steps" into a fixpoint over a finite space; (d) part B reuses part
+A's walk.
+
+Hold the target solution in mind and treat the list as the answer key. Every
+question from here on is in service of checking a point off it. You never
+reveal the list; you reveal only — and only after the fact — that a point has
+been earned.
+
+Build the list **from** the learning profile when one was retrieved (see
+*Retrieve and continue*): its teaching-stance points — articulation over
+prediction, visual first, concept before arithmetic — are constraints on *how*
+you run the checklist. When no profile exists, build the list standalone; the
+gate is about the problem's crux, not about the profile's presence.
+
 ### 2. Diagnose the shape — Socratic
 
 Ask, one question at a time, and wait for the answer:
@@ -114,6 +139,13 @@ hide in the code.
 stuck, narrow the question, do not answer it. Two failed attempts on the same
 axis is your signal to shrink the question, not to reveal.
 
+**Check, don't tell.** Every point on the checklist must come out of the
+student's own mouth before you name it or build it. A near-miss — "keeping
+track of unique outcomes" for "the state is the value, not the sequence" —
+earns a *narrower* question that isolates the missing half ("can two different
+sequences reach the same number?"), never the answer. A correct-but-incomplete
+gesture is not a hit; the missing half is the next question.
+
 **Confirm the crux is theirs, not just yours.** Before naming or spelling out the
 technique, have the user articulate the crux in their own words. If your read
 says they understand but they have not said it, ask a leading question — never
@@ -128,9 +160,16 @@ idea; you supply its name and fix the near-miss.
 
 ### 3. Reveal
 
-Only after they have articulated the crux: name the algorithm / data structure, and say how
-to build it *tied back to the shape they identified* — invariants, the step
-that makes it correct, and where the complexity comes from. Then switch to the
+Only after **every checklist point has been earned** — stated by the student in
+their own words — name the algorithm / data structure, and say how to build it
+*tied back to the shape they identified* — invariants, the step that makes it
+correct, and where the complexity comes from. Name it back as the label for
+what *they* just described, not as a correction.
+
+Before switching to propose-then-implement, **replay the student's proposal
+against the checklist**: restate the plan in a line or two and name any
+checklist point you still do not hear in it. If any is missing, return to
+Socratic mode and extract it before writing a line of code. Then switch to the
 propose-then-implement cadence: a short summary of the code you are about to
 write, then write it. What you still do not do is dump the finished solution as
 the *first* move, before they have shown you the shape. Even when part B is a
@@ -267,8 +306,8 @@ After the day solves and passes its tests, write
 Keep it short and factual — it is a lookup index, not prose.
 
 **Handoff notes do not live in the repo.** Session handoff/summary artifacts go
-under `$SCRATCH_AREA`, with the path linked from chat — never committed
-alongside the day.
+to a scratch location outside the repo, with the path linked from chat — never
+committed alongside the day.
 
 ## Guardrails
 
@@ -281,6 +320,10 @@ alongside the day.
 - **Lead, don't dump.** The one thing still withheld until they have engaged is
   the *idea* (see *Reveal*). If they ask for the answer outright, give the shape
   and the next step and ask what they have tried.
+- **The checklist gates the build.** Do not write code while any checklist
+  point remains unstated by the student. "They almost got it" is not a hit —
+  extracting the last point now is cheaper than re-teaching it after the code
+  exists.
 - **Infra is brief-shaped.** A question an infra/handoff agent owns goes into
   the brief as options + recommendation, not into a blocking question to the
   user.
