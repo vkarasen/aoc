@@ -1,10 +1,12 @@
 //! The puzzle-agnostic framework every day is written against.
 //!
-//! Four pieces, deliberately independent of each other's internals:
+//! Five pieces, deliberately independent of each other's internals:
 //!
+//! - [`answer`] — [`Answer`](answer::Answer), a number in all but a handful of
+//!   days, where the puzzle wants text.
 //! - [`prelude`] — the tier traits [`Parse`](prelude::Parse) and
-//!   [`Solution`](prelude::Solution), the [`Answer`](prelude::Answer) alias and
-//!   the [`reader`](prelude::reader) helper used by example fixtures.
+//!   [`Solution`](prelude::Solution), the [`Answer`](answer::Answer) re-export
+//!   and the [`reader`](prelude::reader) helper used by example fixtures.
 //! - [`registry`] — the [`linkme`] distributed slices ([`DAYS`](registry::DAYS)
 //!   and [`VISUALIZERS`](registry::VISUALIZERS)) plus the
 //!   [`register!`](crate::register) macros that fill them.
@@ -17,6 +19,7 @@
 //! Helper crates' errors reach [`AocError`](error::AocError) through its
 //! `Other` variant, so the framework never grows a variant per helper.
 
+pub mod answer;
 pub mod error;
 pub mod prelude;
 pub mod registry;

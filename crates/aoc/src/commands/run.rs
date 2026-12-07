@@ -104,7 +104,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("aoc-cli-confirmed-{}", std::process::id()));
         let path = dir.join("submissions");
         let mut subs = Submissions::default();
-        subs.mark_solved_in(&path, "fp", 2024, 1, 'a', 11).unwrap();
+        subs.mark_solved_in(&path, "fp", 2024, 1, 'a', "11")
+            .unwrap();
 
         assert_eq!(confirmed(&subs, "fp", 2024, 1, Part::A), " ✓");
         assert_eq!(confirmed(&subs, "fp", 2024, 1, Part::B), "");

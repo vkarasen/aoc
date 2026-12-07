@@ -70,7 +70,7 @@ pub(crate) fn submit_parts(
         };
 
         if submissions.is_solved(fingerprint, year, day, letter) {
-            println!("{}  ✓ already solved", part_line(part, answer));
+            println!("{}  ✓ already solved", part_line(part, &answer));
             continue;
         }
 
@@ -82,7 +82,7 @@ pub(crate) fn submit_parts(
             SubmitOutcome::Correct | SubmitOutcome::AlreadySolved => {
                 // Record what we computed: the part counts as solved regardless.
                 submissions
-                    .mark_solved(fingerprint, year, day, letter, answer)
+                    .mark_solved(fingerprint, year, day, letter, &answer.to_string())
                     .into_diagnostic()?;
                 println!("{}", outcome_line(part, &answer.to_string(), &outcome).1);
             }
@@ -192,8 +192,8 @@ mod tests {
             PartStep::NotImplemented
         ));
         assert!(matches!(
-            part_step(PartAnswer::Computed(Ok(7))),
-            PartStep::Answer(Ok(7))
+            part_step(PartAnswer::Computed(Ok(Answer::from(7)))),
+            PartStep::Answer(Ok(answer)) if answer == "7"
         ));
     }
 

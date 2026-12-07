@@ -1,5 +1,4 @@
-pub type Answer = usize;
-
+pub use crate::answer::Answer;
 pub use crate::error::AocError;
 
 // Days and registry entry points are written against the buffered-reader

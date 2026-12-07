@@ -123,7 +123,7 @@ fn describe_available(mut pairs: Vec<(u16, u8)>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use aoc_framework::prelude::BufRead;
+    use aoc_framework::prelude::{Answer, BufRead};
     use aoc_framework::registry::Solved;
     use rstest::rstest;
 
@@ -136,7 +136,7 @@ mod tests {
         reason = "signature must match the `DayEntry::solve` function pointer type"
     )]
     fn solve_stub(_: &mut dyn BufRead) -> std::result::Result<Solved, AocError> {
-        Ok((0, None))
+        Ok((Answer::from(0), None))
     }
 
     fn registry_of(entries: &[(u16, u8)]) -> Vec<DayEntry> {

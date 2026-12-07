@@ -45,7 +45,7 @@ pub(crate) fn compute(
 
     Ok(parts
         .iter()
-        .map(|&part| (part, part_answer(part, a, b)))
+        .map(|&part| (part, part_answer(part, a.clone(), b.clone())))
         .collect())
 }
 
@@ -86,12 +86,12 @@ mod tests {
     // these fixed answers need; `unnecessary_wraps` would rather they were not.
     #[allow(clippy::unnecessary_wraps)]
     fn solve_both(_input: &mut dyn BufRead) -> Result<Solved, AocError> {
-        Ok((11, Some(22)))
+        Ok((Answer::from(11), Some(Answer::from(22))))
     }
 
     #[allow(clippy::unnecessary_wraps)]
     fn solve_part_a_only(_input: &mut dyn BufRead) -> Result<Solved, AocError> {
-        Ok((11, None))
+        Ok((Answer::from(11), None))
     }
 
     fn solve_failing(_input: &mut dyn BufRead) -> Result<Solved, AocError> {
@@ -112,9 +112,15 @@ mod tests {
             compute(&entry(solve_both), &[Part::A, Part::B], "ignored").expect("the stub solves");
         assert_eq!(answers.len(), 2);
         assert_eq!(answers[0].0, Part::A);
-        assert!(matches!(&answers[0].1, PartAnswer::Computed(Ok(11))));
+        assert!(matches!(
+            &answers[0].1,
+            PartAnswer::Computed(Ok(answer)) if *answer == "11"
+        ));
         assert_eq!(answers[1].0, Part::B);
-        assert!(matches!(&answers[1].1, PartAnswer::Computed(Ok(22))));
+        assert!(matches!(
+            &answers[1].1,
+            PartAnswer::Computed(Ok(answer)) if *answer == "22"
+        ));
     }
 
     #[test]
@@ -122,14 +128,20 @@ mod tests {
         let answers = compute(&entry(solve_both), &[Part::B], "ignored").expect("the stub solves");
         assert_eq!(answers.len(), 1);
         assert_eq!(answers[0].0, Part::B);
-        assert!(matches!(&answers[0].1, PartAnswer::Computed(Ok(22))));
+        assert!(matches!(
+            &answers[0].1,
+            PartAnswer::Computed(Ok(answer)) if *answer == "22"
+        ));
     }
 
     #[test]
     fn a_missing_part_b_is_reported_not_failed() {
         let answers = compute(&entry(solve_part_a_only), &[Part::A, Part::B], "ignored")
             .expect("the stub solves");
-        assert!(matches!(&answers[0].1, PartAnswer::Computed(Ok(11))));
+        assert!(matches!(
+            &answers[0].1,
+            PartAnswer::Computed(Ok(answer)) if *answer == "11"
+        ));
         assert!(matches!(&answers[1].1, PartAnswer::NotImplemented));
     }
 

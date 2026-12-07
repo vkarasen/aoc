@@ -52,7 +52,12 @@ Rules that hold across the workspace:
 ## Solution & Visualize model
 
 ```rust
-pub type Answer = usize;
+/// A puzzle answer, erased to its canonical text at the framework boundary.
+/// `Answer::new` stringifies anything `Display` (a number, a rendered
+/// coordinate, ...) once, and `From<usize>` keeps integer days concise:
+/// `Ok(self.part_a().into())`. `Answer` is `Display` and not `Copy`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Answer(String);
 
 /// Tier 1: build the day's model from the puzzle input.
 pub trait Parse: Sized {

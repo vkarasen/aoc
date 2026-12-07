@@ -26,14 +26,14 @@ use winnow::Parser;
 // the trait.
 impl Solution for Day {
     fn part_a(&self) -> Result<Answer, AocError> {
-        Ok(self.part_a())
+        Ok(self.part_a().into())
     }
 
     // Part B is implemented, so the "not implemented yet" channel is closed the
     // template's way: `Some(Ok(...))`. Returning `None` here is what the CLI
     // would print as `part b: not implemented yet`.
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
-        Some(Ok(self.part_b()))
+        Some(Ok(self.part_b().into()))
     }
 }
 

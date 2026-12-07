@@ -20,11 +20,11 @@ use nom::{
 
 impl Solution for Day {
     fn part_a(&self) -> Result<Answer, AocError> {
-        Ok(self.part_a())
+        Ok(self.part_a().into())
     }
 
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
-        Some(Ok(self.part_b()))
+        Some(Ok(self.part_b().into()))
     }
 }
 

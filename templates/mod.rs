@@ -25,12 +25,13 @@ use winnow::Parser;
 // the trait.
 impl Solution for Day {
     fn part_a(&self) -> Result<Answer, AocError> {
-        Ok(self.part_a())
+        Ok(self.part_a().into())
     }
 
     // `None` = part B not implemented (the CLI prints "not implemented yet").
     // To implement: fill in the inherent `part_b` below, then change this to
-    // `Some(Ok(self.part_b()))` and remove the `#[allow(dead_code)]` on it.
+    // `Some(Ok(self.part_b().into()))` and remove the `#[allow(dead_code)]` on
+    // it.
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
         None
     }

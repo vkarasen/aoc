@@ -16,11 +16,11 @@ use nom::{
 
 impl Solution for Day {
     fn part_a(&self) -> Result<Answer, AocError> {
-        Ok(self.total_distance())
+        Ok(self.total_distance().into())
     }
 
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
-        Some(Ok(self.similarity_score()))
+        Some(Ok(self.similarity_score().into()))
     }
 }
 

@@ -14,9 +14,10 @@
 //! solved for the real input. Keying on `(year, day, part)` alone would report
 //! an example answer as solved and then skip (or mis-submit) the real one.
 //!
-//! The answer is kept for the record; a solved part is never submitted again,
-//! which keeps us off Advent of Code's rate limits (and off "you already solved
-//! that" responses).
+//! The answer is kept for the record; it is a string because a handful of days
+//! answer with text (e.g. a coordinate) rather than a number. A solved part is
+//! never submitted again, which keeps us off Advent of Code's rate limits (and
+//! off "you already solved that" responses).
 
 use std::collections::HashSet;
 use std::fs;
@@ -104,7 +105,7 @@ impl Submissions {
         year: u16,
         day: u8,
         part: char,
-        answer: usize,
+        answer: &str,
     ) -> Result<(), WebError> {
         if let Some(path) = submissions_path() {
             self.mark_solved_in(&path, fingerprint, year, day, part, answer)
@@ -127,7 +128,7 @@ impl Submissions {
         year: u16,
         day: u8,
         part: char,
-        answer: usize,
+        answer: &str,
     ) -> Result<(), WebError> {
         self.remember(fingerprint, year, day, part);
         append_to(path, fingerprint, year, day, part, answer)
@@ -146,7 +147,7 @@ fn append_to(
     year: u16,
     day: u8,
     part: char,
-    answer: usize,
+    answer: &str,
 ) -> Result<(), WebError> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -161,7 +162,7 @@ fn append_to(
 
 /// Parses one store line into its key, or `None` when it is malformed.
 ///
-/// The answer is not validated beyond being parseable; only the key matters.
+/// The answer is not validated beyond being present; only the key matters.
 fn parse_line(line: &str) -> Option<(String, u16, u8, char)> {
     let line = line.trim();
     if line.is_empty() {
@@ -176,7 +177,7 @@ fn parse_line(line: &str) -> Option<(String, u16, u8, char)> {
         "b" | "B" => 'b',
         _ => return None,
     };
-    fields.next()?.parse::<usize>().ok()?;
+    fields.next()?;
     Some((fingerprint, year, day, part))
 }
 
@@ -256,7 +257,7 @@ mod tests {
     fn mark_solved_flips_is_solved() {
         let path = temp_store("mark");
         let mut subs = Submissions::load_from(&path);
-        subs.mark_solved_in(&path, FP, 2024, 3, 'b', 42).unwrap();
+        subs.mark_solved_in(&path, FP, 2024, 3, 'b', "42").unwrap();
         assert!(subs.is_solved(FP, 2024, 3, 'b'));
         assert!(!subs.is_solved(FP, 2024, 3, 'a'));
         assert!(!subs.is_solved(FP, 2024, 4, 'b'));
@@ -272,8 +273,10 @@ mod tests {
     fn a_written_store_roundtrips_through_load() {
         let path = temp_store("roundtrip");
         let mut subs = Submissions::load_from(&path);
-        subs.mark_solved_in(&path, FP, 2024, 1, 'a', 1234).unwrap();
-        subs.mark_solved_in(&path, FP, 2024, 1, 'b', 5678).unwrap();
+        subs.mark_solved_in(&path, FP, 2024, 1, 'a', "1234")
+            .unwrap();
+        subs.mark_solved_in(&path, FP, 2024, 1, 'b', "5678")
+            .unwrap();
 
         let reloaded = Submissions::load_from(&path);
         assert!(reloaded.is_solved(FP, 2024, 1, 'a'));
@@ -292,8 +295,8 @@ mod tests {
     fn marking_is_idempotent_in_memory_and_appends_each_time() {
         let path = temp_store("append");
         let mut subs = Submissions::load_from(&path);
-        subs.mark_solved_in(&path, FP, 2015, 25, 'a', 7).unwrap();
-        subs.mark_solved_in(&path, FP, 2015, 25, 'a', 7).unwrap();
+        subs.mark_solved_in(&path, FP, 2015, 25, 'a', "7").unwrap();
+        subs.mark_solved_in(&path, FP, 2015, 25, 'a', "7").unwrap();
         assert!(subs.is_solved(FP, 2015, 25, 'a'));
         assert_eq!(fs::read_to_string(&path).unwrap().lines().count(), 2);
         let _ = fs::remove_dir_all(path.parent().unwrap());
