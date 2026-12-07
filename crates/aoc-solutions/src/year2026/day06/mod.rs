@@ -3,6 +3,7 @@
 
 use aoc_framework::prelude::*;
 
+use petgraph::algo::dijkstra;
 use petgraph::graph::{NodeIndex, UnGraph};
 use std::collections::BTreeMap;
 use winnow::ascii::{dec_uint, line_ending};
@@ -18,9 +19,9 @@ impl Solution for Day {
         Ok(self.part_a().into())
     }
 
-    // `None` = part B not implemented (the CLI prints "not implemented yet").
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
-        None
+        let (x, y) = self.part_b();
+        Some(Ok(Answer::new(format!("{x},{y}"))))
     }
 }
 
@@ -29,6 +30,18 @@ impl Solution for Day {
 pub struct Day {
     graph: UnGraph<u32, ()>,
 }
+
+// The eight symmetries of the square lattice, as signed permutations of (i, j).
+const D4: [(i64, i64, i64, i64); 8] = [
+    (1, 0, 0, 1),
+    (1, 0, 0, -1),
+    (-1, 0, 0, 1),
+    (-1, 0, 0, -1),
+    (0, 1, 1, 0),
+    (0, -1, 1, 0),
+    (0, 1, -1, 0),
+    (0, -1, -1, 0),
+];
 
 impl Day {
     // Peel every light with at most three still-alive neighbours, round by
@@ -65,10 +78,79 @@ impl Day {
         usize::try_from(id).expect("a light ID fits in usize")
     }
 
-    // `#[allow(dead_code)]` only until `Solution::part_b` calls this.
-    #[allow(dead_code, clippy::unused_self)]
-    fn part_b(&self) -> usize {
-        todo!("part b")
+    // Part B: light 2026's absolute coordinates, fixed by three lights whose
+    // absolute positions are known.
+    fn part_b(&self) -> (i64, i64) {
+        self.locate(2026, &[(1, 47, 30), (2, 29, 59), (3, 56, 35)])
+    }
+
+    // The node carrying a given light ID (`node_weight` = ID).
+    fn node_with_id(&self, id: u32) -> NodeIndex {
+        self.graph
+            .node_indices()
+            .find(|&i| self.graph.node_weight(i) == Some(&id))
+            .unwrap_or_else(|| panic!("no light with ID {id} appears in the input"))
+    }
+
+    // Intrinsic grid coordinates from two corner BFS fields, then the one
+    // symmetry of the square lattice that lands the known lights on their
+    // absolute coordinates. Manhattan distances alone cannot do this job: the
+    // L1 balls of three anchors can share an edge (here they do, along v = -10),
+    // leaving a whole run of lattice points at the right distances, while the
+    // grid's own layout pins the target to a single light.
+    fn locate(&self, target: u32, anchors: &[(u32, i64, i64)]) -> (i64, i64) {
+        // A grid's corners are its four degree-2 lights. Corner `a` is taken as
+        // the origin; the far corner is `2 * side` hops away, so half of that
+        // span is the side length.
+        let corners: Vec<NodeIndex> = self
+            .graph
+            .node_indices()
+            .filter(|&i| self.graph.neighbors(i).count() == 2)
+            .collect();
+        let a = *corners.first().expect("the grid has a corner");
+        let dist_a = dijkstra(&self.graph, a, None, |_| 1_usize);
+        let side = *dist_a.values().max().expect("the grid has lights") / 2;
+        // Of the two corners one side away, either works as `b`.
+        let b = *corners
+            .iter()
+            .find(|&&node| node != a && dist_a[&node] == side)
+            .expect("the grid has two corners one side apart");
+        let dist_b = dijkstra(&self.graph, b, None, |_| 1_usize);
+        // With `a = (0, 0)` and `b = (side, 0)` the BFS fields are `i + j` and
+        // `(side - i) + j`, so these two combinations recover `(i, j)`.
+        let to_i64 = |v: usize| i64::try_from(v).expect("a hop count fits in i64");
+        let intrinsic = |node: NodeIndex| {
+            let (da, db) = (to_i64(dist_a[&node]), to_i64(dist_b[&node]));
+            let side = to_i64(side);
+            assert!(
+                (da - db + side) % 2 == 0 && (da + db - side) % 2 == 0,
+                "every light sits on the integer lattice"
+            );
+            (i64::midpoint(da - db, side), i64::midpoint(da + db, -side))
+        };
+        let (ax, ay) = (anchors[0].1, anchors[0].2);
+        let first = intrinsic(self.node_with_id(anchors[0].0));
+        let mut found: Vec<(i64, i64)> = Vec::new();
+        for (m00, m01, m10, m11) in D4 {
+            let apply = |(i, j): (i64, i64)| (m00 * i + m01 * j, m10 * i + m11 * j);
+            // The translation is fixed by the first anchor, the rest confirm it.
+            let (fi, fj) = apply(first);
+            let t = (ax - fi, ay - fj);
+            let fits = anchors.iter().all(|&(id, x, y)| {
+                let (pi, pj) = apply(intrinsic(self.node_with_id(id)));
+                (pi + t.0, pj + t.1) == (x, y)
+            });
+            if fits {
+                let (pi, pj) = apply(intrinsic(self.node_with_id(target)));
+                found.push((pi + t.0, pj + t.1));
+            }
+        }
+        assert_eq!(
+            found.len(),
+            1,
+            "the three anchors pin the grid's orientation: {found:?}"
+        );
+        found[0]
     }
 }
 
@@ -152,6 +234,12 @@ mod tests {
     #[rstest]
     fn test_part_a(example_parsed: Day) {
         assert_eq!(example_parsed.part_a(), 6);
+    }
+
+    #[rstest]
+    fn test_locate_example(example_parsed: Day) {
+        let (x, y) = example_parsed.locate(7, &[(1, 11, 20), (2, 10, 22), (3, 12, 20)]);
+        assert_eq!((x, y), (12, 22));
     }
 }
 
