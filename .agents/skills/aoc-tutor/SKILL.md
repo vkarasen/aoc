@@ -335,3 +335,4 @@ committed alongside the day.
 - Gates are the user's to run, but name the relevant one (`cargo test
   --workspace`, `cargo clippy … --deny warnings`, `cargo fmt --check`, `nix
   flake check`) when the change is about to land.
+- **A broken approach is a crux, not a bug.** When the student's chosen route turns out degenerate or wrong mid-implementation, stop and hand the discovery back — "what did our encoding drop?" — rather than routing the fix to a writer. If you already distrust a route, say the structural reason before they commit, so the choice stays theirs but informed.
