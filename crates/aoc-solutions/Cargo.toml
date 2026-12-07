@@ -24,6 +24,7 @@ linkme = { workspace = true }
 ndarray = { workspace = true }
 ndarray-linalg = { workspace = true }
 nom = { workspace = true }
+num-rational = { workspace = true }
 petgraph = { workspace = true }
 ratatui = { workspace = true }
 rayon = { workspace = true }
