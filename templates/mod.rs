@@ -28,10 +28,11 @@ impl Solution for Day {
         Ok(self.part_a())
     }
 
-    // Return `None` while part B is unsolved. It still gets a parsed `Day`, so
-    // switching this to `Some(Ok(self.part_b()))` is the whole change.
+    // `None` = part B not implemented (the CLI prints "not implemented yet").
+    // To implement: fill in the inherent `part_b` below, then change this to
+    // `Some(Ok(self.part_b()))` and remove the `#[allow(dead_code)]` on it.
     fn part_b(&self) -> Option<Result<Answer, AocError>> {
-        Some(Ok(self.part_b()))
+        None
     }
 }
 
@@ -61,6 +62,8 @@ impl Day {
         todo!("part a")
     }
 
+    // `#[allow(dead_code)]` only until `Solution::part_b` calls this.
+    #[allow(dead_code)]
     fn part_b(&self) -> usize {
         todo!("part b")
     }
