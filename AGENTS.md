@@ -178,7 +178,7 @@ unimplemented day fails without touching the network.
   re-parse case.
 - **Promotion threshold:** *in-repo* code moves into `aoc-core` only when shared
   by 3+ days or clearly generic; narrower cross-day reuse is imported directly
-  via `crate::yearY::dayN::…` rather than generalised early. This governs reuse
+  via `crate::days::yearY::dayN::…` rather than generalised early. This governs reuse
   of code already in the workspace — it is not a bar for adopting an external
   crate. Add a dependency when it earns its keep (non-trivial algorithm,
   maintained and idiomatic crate, weight justified); hand-rolling a wheel to
