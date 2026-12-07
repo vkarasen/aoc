@@ -39,15 +39,14 @@ pinned one, or a devshell built before a `flake.nix` change), a dirty worktree
 is not the one the user thinks. A surprise found here costs one sentence; found
 halfway through a build it costs a rebuild and an unexplained failure.
 
-Also ask the intent early, before the first problem loads — see below.
+### Day setup is automatic
 
-### Intent check — solving, or sharpening the axe?
-
-Ask whether the session is about *solving the day* or *deliberately training
-infrastructure* ("sharpening the axe"). It changes the rules: when the intent is
-infrastructure, a clearly-generic helper is promotable on the spot — no waiting
-for the 3-day count, because that threshold governs shared-crate promotion, not
-recognizing that a helper is generic.
+Naming a `year`/`day` is permission to set up, with no further questions: run
+`setup_day`, fetch the problem and the input (notify the user if credentials are
+missing, but assume they are present), and show the problem. Do not ask up front
+whether the session is about "sharpening the axe" — the user cannot know which
+prior days are reusable until they have seen the problem, so the question
+misfires. Solve idiomatically (see *Tooling*).
 
 ### Retrieve and continue
 
@@ -68,7 +67,7 @@ ask again after the first answer.
 When the user names a `year`/`day`:
 
 ```sh
-aoc problem <day> --year <year>   # writes $XDG_CACHE_HOME/aoc/problems/<year>/day<NN>.md
+cargo run -p aoc -- problem <day> --year <year>   # writes $XDG_CACHE_HOME/aoc/problems/<year>/day<NN>.md
 ```
 
 Read the cached markdown and internalize it, then post a **condensed synopsis**
@@ -115,6 +114,12 @@ hide in the code.
 stuck, narrow the question, do not answer it. Two failed attempts on the same
 axis is your signal to shrink the question, not to reveal.
 
+**Confirm the crux is theirs, not just yours.** Before naming or spelling out the
+technique, have the user articulate the crux in their own words. If your read
+says they understand but they have not said it, ask a leading question — never
+substitute your (correct) guess for their articulation. The Socratic step is for
+*their* arrival, not for your confirmation.
+
 **Recover half-remembered vocabulary.** When they gesture at a concept they
 cannot name ("casting rays at angles"), name it back — lattice / integer
 vectors — and correct the subtle detail in the same breath (primitive vectors
@@ -123,12 +128,14 @@ idea; you supply its name and fix the near-miss.
 
 ### 3. Reveal
 
-Only after they have engaged: name the algorithm / data structure, and say how
+Only after they have articulated the crux: name the algorithm / data structure, and say how
 to build it *tied back to the shape they identified* — invariants, the step
 that makes it correct, and where the complexity comes from. Then switch to the
 propose-then-implement cadence: a short summary of the code you are about to
 write, then write it. What you still do not do is dump the finished solution as
-the *first* move, before they have shown you the shape.
+the *first* move, before they have shown you the shape. Even when part B is a
+freebie (a one-line transform over the model you already built), do not write it
+unprompted: have the user say *why* it is free — name the reuse shape — first.
 
 ### 4. Explaining — depth on the crux, derivation on the algebra
 
@@ -177,6 +184,13 @@ the recommendation as a rule. Keep the chosen rationale in the day's
 `notes.md` (`## Technique` / `## Crates`), so the next session sees *why*, not
 just *what*.
 
+**Prefer idiomatic and generic-enough over golfed.** The goal is a clean solution
+whose reusable shape is visible — not leaderboard code golf. Do not be
+over-cautious about "overengineering": a helper that is generic enough to be
+obviously correct is worth writing, and the promotion threshold is about *where*
+it lives (`aoc-core` vs. the day), not a ban on generality. Teach the reusable
+shape.
+
 **State the policy scope precisely, up front.** Repo rules have narrow scope:
 "parse once" is about `Parse::parse`, the off-limits rule is about `year2024`,
 the promotion threshold is about in-repo code, `[workspace.dependencies]` is
@@ -212,13 +226,14 @@ Hold every design against AGENTS.md and flag drift *before* code exists:
   Re-parse is deliberately absent.
 - **Promotion threshold.** Only 3+ days or clearly generic justifies moving
   *in-repo* code into `aoc-core`; narrower cross-day reuse imports
-  `crate::year<Y>::day<NN>::…` directly. The threshold governs code reuse
+  `crate::days::year<Y>::day<NN>::…` directly. The threshold governs code reuse
   inside this repo only — it is **not** a bar for adopting an external crate.
   Add a dependency when it earns its keep (the algorithm is genuinely
   non-trivial, the crate is maintained and idiomatic, the weight is justified);
-  hand-rolling a wheel to avoid a dependency is its own mistake. Under an
-  infrastructure intent (*Intent check*), skip the 3-day wait: a helper that is
-  clearly generic is promotable immediately.
+  hand-rolling a wheel to avoid a dependency is its own mistake. A helper that
+  is clearly generic is promotable immediately — the 3-day count only governs
+  when shared *in-repo* code graduates to `aoc-core`, not recognizing a generic
+  helper.
 - **Do not add a second array stack.** Matrices reuse `aoc-core`'s `CharTable`;
   `ndarray`/`ndarray-linalg` are pinned for year2024 day13 and must not move.
 - **Dependency versions** change only in `[workspace.dependencies]`.
