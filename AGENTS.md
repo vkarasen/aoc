@@ -10,10 +10,12 @@ Advent of Code solutions in Rust. One binary (`aoc`) that runs registered
 solutions, fetches/caches puzzle inputs and descriptions, and submits answers.
 Multi-year by design: a season is a `year<YYYY>/` directory, not a crate.
 
-Entry points: `nix develop`, then `aoc run`, `aoc --help`. The devshell prepends
-`$CARGO_TARGET_DIR/debug` to `PATH` (`CARGO_TARGET_DIR` is bound in `.envrc`,
-default `$XDG_CACHE_HOME/aoc/target`), so `aoc` exists after a debug `cargo
-build`; otherwise `nix run . -- <args>` / `cargo run -- <args>`.
+Entry points: `nix develop`, then `cargo run -p aoc -- run`,
+`cargo run -p aoc -- --help`. The devshell deliberately does NOT put `aoc` on
+`PATH` — `CARGO_TARGET_DIR` is shared across worktrees (it is bound in `.envrc`,
+default `$XDG_CACHE_HOME/aoc/target`), so a bare `aoc` would point at whichever
+checkout built last; run via `cargo run -p aoc -- <args>` from the workspace
+root, or `nix run . -- <args>`.
 
 ## Crate layout
 
@@ -206,7 +208,7 @@ unimplemented day fails without touching the network.
 | `aoc problem [DAY]` | `--year` | Fetches the description, converts it to Markdown, caches it. Part One works **without** a session; Part Two is included once the session has answered Part One. |
 | `aoc submit [DAY]` | `--year`, `--part a\|b` (required), `--answer <VALUE>` (required) | Forcing path — bypasses the local already-solved check. |
 | `aoc view-input [DAY]` | `--year` | Pager: `$PAGER` if set and non-empty, else `less`. Fetches first on a miss. |
-| `aoc completions <shell>` | — | Hidden from `--help`; the devshell shellHook sources it. |
+| `aoc completions <shell>` | — | Hidden from `--help`. |
 
 Submit output glyphs: `✓` accepted / already solved, `✗` rejected (too high, too
 low, wrong, wrong level, rate limited, unrecognised), `⏳` too soon.
@@ -261,8 +263,7 @@ does **not** run doctests — that is the separate `doctest` check.
   `packages.setup-day` = the `setup_day` shell app (regenerates the module tree
   after scaffolding); `packages.gen-days` = the module-tree generator
   (`nix run .#gen-days`); `devShells.default` adds `cargo-nextest`, `cargo-deny`,
-  `cargo-audit`, `setup_day`, the LAPACK inputs, and the `aoc` debug path +
-  completions shellHook.
+  `cargo-audit`, `setup_day`, and the LAPACK inputs.
 - `nix fmt` = `alejandra`. `nix flake check` runs `nix/checks.nix`; advisories
   are checked by `audit`, not `deny` (no network in the sandbox).
 - `checks.days-rs-current` regenerates `src/days.rs` + the per-year `mod.rs`
