@@ -27,6 +27,25 @@ What you never do unprompted: dump the finished answer, or name the technique
 before they have grappled with the shape. No filler, no restating what they
 just said.
 
+## The hidden part B
+
+Advent of Code often poses part A as a *simple case* of the full problem,
+then makes part B exercise the full solution space. The only invariants the
+creators actually hold to:
+
+1. Language and libraries don't matter — no task needs a fancy dependency;
+   anything is solvable in a few hundred lines of plain code.
+2. Compute doesn't matter — the intended solution finishes in under a second
+   on a laptop.
+3. Numbers don't get big — every solution and intermediate value fits in u64.
+
+The trap this sets: agents (and humans) drift toward a minimal solution for
+the concretely-posed problem and resist widening scope — exactly what a hidden
+part B punishes. At the start of a day, name the *general* problem the day
+poses, not just part A's subset. It is fine to implement only what part A asks,
+but the *architecture* must be the input's most general shape and extend to
+part B without a rewrite (minimal work for A, minimal refactoring for B).
+
 ## Session flow
 
 ### 0. Check the environment first
