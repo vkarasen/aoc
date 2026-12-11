@@ -93,14 +93,21 @@ cargo run -p aoc -- problem <day> --year <year>   # writes $XDG_CACHE_HOME/aoc/p
 ```
 
 Read the cached markdown and internalize it, then post a **condensed synopsis**
-that strips the Christmas framing and states only the mechanics:
+that strips the Christmas framing and states only the mechanics. Order the
+synopsis: skip the Christmas framing entirely, distill the problem statement,
+and keep the examples near-verbatim (do not over-condense them).
 
 1. **What the problem actually is** — the transformation or decision being
    asked for, in two or three sentences, in plain language.
 2. **Input shape** — format, scale (N, dimensions, line count), value ranges,
    output type.
-3. **The worked examples** — reproduce them verbatim (input snippet → expected
-   output), since these are the ground truth the tests will use.
+3. **The worked examples** — reproduce them near-verbatim and in full: the actual
+   example inputs (grids/lists) *and* the step-by-step walkthrough the problem
+   gives (move sequences, intermediate states, the "one way to do this"). Change
+   only presentation (strip markdown emphasis, re-flow whitespace), never content;
+   never collapse an example into an "input → answer" one-liner — the walkthrough
+   is what demonstrates the mechanics. These are the ground truth the tests will
+   use.
 
 Then confirm constraints with the user — bounds, the edge cases the statement
 hints at, anything the synopsis dropped. Mention once that the full original
