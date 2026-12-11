@@ -33,7 +33,8 @@ pub static DAYS: [DayEntry];
 ///
 /// `new` builds the visualizer from the day's raw input file contents, mirroring
 /// how [`DayEntry`] holds plain function pointers so the table stays `const`
-/// constructible for `linkme`.
+/// constructible for `linkme`. Key handling needs no extra registration: it is
+/// opt-in per visualizer via [`Visualize::on_key`].
 pub struct VisualizerEntry {
     pub year: u16,
     pub day: u8,

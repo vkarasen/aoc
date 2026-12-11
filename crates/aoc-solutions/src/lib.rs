@@ -9,3 +9,6 @@
 // `include!(concat!(env!("OUT_DIR"), …))` is opaque to rust-analyzer, which then
 // reports every day module as "not included in any crate".
 pub mod days;
+
+// Grid rendering shared by the day visualizers.
+pub mod viz;

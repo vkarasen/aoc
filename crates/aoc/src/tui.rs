@@ -113,13 +113,13 @@ fn handle_key(
             *playing = !*playing;
             false
         }
-        KeyCode::Right | KeyCode::Char('n') | KeyCode::Enter => {
+        KeyCode::Char('n') => {
             if !step(viz, finished) {
                 *playing = false;
             }
             false
         }
-        _ => false,
+        _ => viz.on_key(key),
     }
 }
 
@@ -145,7 +145,7 @@ fn draw_frame(frame: &mut Frame<'_>, viz: &dyn Visualize, playing: bool, finishe
     } else {
         "paused"
     };
-    let footer = Paragraph::new(format!("[{state}] space play/pause · → step · q quit"));
+    let footer = Paragraph::new(format!("[{state}] space play/pause · n step · q quit"));
     let footer_area = ratatui::layout::Rect {
         x: area.x,
         y: area.y + area.height - 1,

@@ -13,6 +13,7 @@ name = "aoc_framework"
 # `aoc-core` and of every algorithm crate, so a day's problem-space choices
 # never leak into the registry or the traits.
 [dependencies]
+crossterm = { workspace = true }
 linkme = { workspace = true }
 ratatui = { workspace = true }
 thiserror = { workspace = true }
