@@ -117,6 +117,10 @@ fn parse_day(input: &str) -> Result<Day, String> {
 //         self.step += 1;
 //         self.step <= 100
 //     }
+//
+//     fn on_key(&mut self, _key: ratatui::crossterm::event::KeyEvent) -> bool {
+//         false // return true to exit the TUI
+//     }
 // }
 //
 // fn visualize(input: &str) -> Result<Box<dyn aoc_framework::viz::Visualize>, AocError> {
